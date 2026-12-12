@@ -14,6 +14,7 @@ import Tiptap from "../../TextEditor/TipTap";
 
 interface NoteEditorPanelProps {
   loading: boolean;
+  autoFocus: boolean;
   currentView: SelectedView;
   scratchpadValue: string;
   selectedNote: Note | null;
@@ -27,6 +28,7 @@ interface NoteEditorPanelProps {
 
 export const NoteEditorPanel = ({
   loading,
+  autoFocus,
   currentView,
   scratchpadValue,
   selectedNote,
@@ -77,6 +79,7 @@ export const NoteEditorPanel = ({
             <Skeleton variant="rectangular" width="100%" height="100%" />
           ) : (
             <Tiptap
+              autoFocus={autoFocus}
               content={content}
               onChange={onChange}
               editable={currentView !== selectedView.TRASH}
@@ -94,6 +97,7 @@ export const NoteEditorPanel = ({
         <Skeleton variant="rectangular" width="100%" height="100%" />
       ) : (
         <Tiptap
+          autoFocus={autoFocus}
           content={content}
           onChange={onChange}
           editable={currentView !== selectedView.TRASH}

@@ -673,6 +673,10 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
               (currentView === selectedView.SCRATCHPAD && scratchpad.loading)
             }
             currentView={currentView}
+            autoFocus={
+              currentView === selectedView.SCRATCHPAD ||
+              selectedNoteId === effectiveSelectedNoteId
+            }
             scratchpadValue={scratchpad.value}
             selectedNote={selectedNote}
             effectiveSelectedNoteId={effectiveSelectedNoteId}

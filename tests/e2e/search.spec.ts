@@ -65,9 +65,16 @@ test("search shows an empty state when nothing matches", async ({ page }) => {
   });
   await page.goto("/");
 
-  await page.locator(testId("notes-search-input")).fill("zzz-no-match");
+  const search = page.getByTestId("notes-search-input");
+  await search.fill("zzz-no-match");
+  await expect(search).toHaveValue("zzz-no-match");
 
   await expect(page.getByText("No notes match your search.")).toBeVisible();
+  const savedText = await page.evaluate(
+    (id) => JSON.parse(localStorage.getItem("notes")!)[id].text,
+    noteA,
+  );
+  expect(savedText).toBe("Alpha content");
 });
 
 test("search does not surface hidden notes outside their folder", async ({
