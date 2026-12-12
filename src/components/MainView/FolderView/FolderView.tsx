@@ -2,14 +2,8 @@ import { Box, Button, ListItem, Skeleton, Typography } from "@mui/material";
 import { Delete as DeleteIcon } from "@mui/icons-material";
 import type { ReactNode } from "react";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
-import type { Note } from "../../../repositories/types";
+import type { Folder, Note } from "../../../repositories/types";
 import CustomCard from "../../Card/Card";
-
-interface Folder {
-  id: string;
-  name: string;
-  color?: string;
-}
 
 interface MiddlePanelProps {
   loading: boolean;

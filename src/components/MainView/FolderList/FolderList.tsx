@@ -1,3 +1,4 @@
+import type { Folder } from "../../../repositories/types";
 import {
   Box,
   Button,
@@ -13,12 +14,6 @@ import FolderIcon from "@mui/icons-material/FolderOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import { useState } from "react";
-
-interface Folder {
-  id: string;
-  name: string;
-  color?: string;
-}
 
 interface FolderListProps {
   folders: Folder[];

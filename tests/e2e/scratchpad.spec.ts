@@ -46,3 +46,19 @@ test("scratchpad loads existing content from localStorage", async ({
   const editor = page.locator(testId("tiptap-editor")).locator(".ProseMirror");
   await expect(editor).toContainText("Pre-seeded scratchpad content");
 });
+
+test("reports failed scratchpad saves", async ({ page }) => {
+  await clickNav(page, "scratchpad");
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "scratchpad")
+        throw new DOMException("Full", "QuotaExceededError");
+      write.call(this, key, value);
+    };
+  });
+  await page.locator(".ProseMirror").fill("Unsaved");
+  await expect(page.getByRole("alert")).toContainText(
+    "Could not save changes to this browser",
+  );
+});

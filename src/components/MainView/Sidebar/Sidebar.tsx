@@ -1,3 +1,4 @@
+import type { Folder } from "../../../repositories/types";
 import {
   Box,
   Chip,
@@ -31,12 +32,6 @@ import { yellow } from "@mui/material/colors";
 
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 import { DEFAULT_CATEGORY } from "../../../utils/constants";
-
-interface Folder {
-  id: string;
-  name: string;
-  color?: string;
-}
 
 interface LeftPanelProps {
   currentView: SelectedView;
@@ -109,6 +104,7 @@ const Sidebar = ({
               currentView !== selectedView.SCRATCHPAD && (
                 <Button
                   data-testid="new-note-btn"
+                  aria-label="New note"
                   variant="contained"
                   color="secondary"
                   onClick={onNewNote}

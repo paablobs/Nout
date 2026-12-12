@@ -3,7 +3,7 @@ import { alpha } from "@mui/material";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -64,16 +64,6 @@ const CompactCard = ({
       <Card
         className="box__card box__card--compact"
         variant="outlined"
-        onClick={
-          onSelect
-            ? (event) => {
-                if (menuAnchor) return;
-                const target = event.target as HTMLElement;
-                if (target.closest("button, [role='menuitem']")) return;
-                onSelect(id);
-              }
-            : undefined
-        }
         data-active={selected ? "true" : undefined}
         sx={
           selected
@@ -83,7 +73,11 @@ const CompactCard = ({
             : {}
         }
       >
-        <CardContent sx={{ flex: 1, minWidth: 0, padding: 0 }}>
+        <CardActionArea
+          component="div"
+          onClick={() => onSelect?.(id)}
+          sx={{ flex: 1, minWidth: 0, height: "100%" }}
+        >
           <Typography
             variant="subtitle1"
             component="div"
@@ -95,7 +89,7 @@ const CompactCard = ({
           <Typography variant="caption" className="box__text" noWrap>
             {metaLine}
           </Typography>
-        </CardContent>
+        </CardActionArea>
         <CardActions
           disableSpacing
           sx={{ flexShrink: 0, minHeight: 0, padding: 0 }}

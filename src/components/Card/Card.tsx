@@ -1,7 +1,7 @@
 import Card from "@mui/material/Card";
 import Box from "@mui/material/Box";
 import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import { yellow } from "@mui/material/colors";
@@ -135,20 +135,6 @@ const CustomCard = (props: CustomCardProps) => {
       <Card
         className="box__card"
         variant="outlined"
-        onClick={
-          onSelect
-            ? (e) => {
-                const target = e.target as HTMLElement;
-                if (
-                  target.closest(
-                    "[role='menuitem'], [role='menu'], .MuiBackdrop-root",
-                  )
-                )
-                  return;
-                onSelect(id);
-              }
-            : undefined
-        }
         data-active={selected ? "true" : undefined}
         sx={
           selected
@@ -158,14 +144,18 @@ const CustomCard = (props: CustomCardProps) => {
             : {}
         }
       >
-        <CardContent>
+        <CardActionArea
+          component="div"
+          onClick={() => onSelect?.(id)}
+          sx={{ p: 2 }}
+        >
           <Typography variant="h5" component="div" className="box__text">
             {getPreviewText(text)}
           </Typography>
           <Typography variant="body2" className="box__text">
             {metaLine}
           </Typography>
-        </CardContent>
+        </CardActionArea>
         <CardActions>
           {!isTrash && (
             <>

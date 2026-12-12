@@ -150,13 +150,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     openSettings,
   } = dialogState;
 
-  const {
-    user,
-    loading: sessionLoading,
-    signIn,
-    signOut,
-    firebaseEnabled,
-  } = useSession();
+  const { user, signIn, signOut, firebaseEnabled } = useSession();
 
   const {
     loading,
@@ -415,13 +409,17 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
 
   const handleTrashNote = (id: string) => {
     deleteNotes([id]);
-    viewDispatch({ type: "noteSelect", noteId: null });
+    if (id === selectedNoteId) {
+      viewDispatch({ type: "noteSelect", noteId: null });
+    }
   };
 
   const handleConfirmDeleteFolder = () => {
     if (folderToDelete) {
       deleteFolder(folderToDelete.id);
-      viewDispatch({ type: "clearFolderSelection" });
+      if (folderToDelete.id === selectedFolderId) {
+        viewDispatch({ type: "clearFolderSelection" });
+      }
       if (isPhone && folderToDelete.id === selectedFolderId) {
         history.replaceState(
           phoneHistoryState({
@@ -587,7 +585,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
                 currentView={currentView}
                 selectedFolderId={validSelectedFolderId}
                 folders={folders}
-                loading={loading || sessionLoading || scratchpad.loading}
+                loading={loading}
                 cloudEnabled={firebaseEnabled}
                 cloudConnected={Boolean(user)}
                 signedInEmail={user?.email ?? null}
@@ -670,7 +668,10 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         )}
         {showEditor && (
           <NoteEditorPanel
-            loading={loading}
+            loading={
+              loading ||
+              (currentView === selectedView.SCRATCHPAD && scratchpad.loading)
+            }
             currentView={currentView}
             scratchpadValue={scratchpad.value}
             selectedNote={selectedNote}

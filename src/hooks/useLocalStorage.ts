@@ -1,4 +1,5 @@
 import React from "react";
+import { useReportError } from "../contexts/ErrorContext";
 import {
   setLocalStorageItem,
   removeLocalStorageItem,
@@ -22,6 +23,7 @@ export function useLocalStorage<T>(
   key: string,
   initialValue: T,
 ): [T, (value: T | ((prev: T) => T)) => void] {
+  const reportError = useReportError();
   const getSnapshot = () => getLocalStorageItem(key);
 
   const store = React.useSyncExternalStore(
@@ -47,9 +49,10 @@ export function useLocalStorage<T>(
         }
       } catch (e) {
         console.warn(e);
+        reportError("Could not save changes to this browser");
       }
     },
-    [key, initialValue],
+    [key, initialValue, reportError],
   );
 
   return [parseStoredValue(store, initialValue), setState];

@@ -15,10 +15,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("create a folder via dialog", async ({ page, isMobile }) => {
-  test.skip(isMobile, "No folder creation UI on phone");
-
-  await openDrawerIfNeeded(page);
-  await page.locator(testId("nav-add-folder")).click();
+  if (isMobile) await clickNav(page, "folders");
+  const create = page.getByTestId(
+    isMobile ? "new-folder-btn" : "nav-add-folder",
+  );
+  await create.click();
 
   await expect(page.locator(testId("create-folder-dialog"))).toBeVisible();
 
@@ -27,25 +28,35 @@ test("create a folder via dialog", async ({ page, isMobile }) => {
 
   await expect(page.locator(testId("create-folder-dialog"))).not.toBeVisible();
 
-  await openDrawerIfNeeded(page);
-  await expect(page.locator(testId("folder-btn-My Folder"))).toBeVisible();
+  await expect(
+    page.getByTestId(
+      isMobile ? "folder-list-item-My Folder" : "folder-btn-My Folder",
+    ),
+  ).toBeVisible();
 });
 
 test("cancel folder creation does not create folder", async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, "No folder creation UI on phone");
-
-  await openDrawerIfNeeded(page);
-  await page.locator(testId("nav-add-folder")).click();
+  if (isMobile) await clickNav(page, "folders");
+  const create = page.getByTestId(
+    isMobile ? "new-folder-btn" : "nav-add-folder",
+  );
+  await create.click();
 
   await page.getByLabel("Folder Name").fill("Canceled Folder");
   await page.locator(testId("create-folder-cancel")).click();
 
   await expect(
-    page.locator(testId("folder-btn-Canceled Folder")),
+    page.getByTestId(
+      isMobile
+        ? "folder-list-item-Canceled Folder"
+        : "folder-btn-Canceled Folder",
+    ),
   ).not.toBeVisible();
+  await create.click();
+  await expect(page.getByLabel("Folder Name")).toHaveValue("");
 });
 
 test("delete a folder via dialog", async ({ page, isMobile }) => {
@@ -271,4 +282,26 @@ test("cancel folder rename keeps the original name", async ({
     await expect(page.locator(testId("folder-btn-Keep me"))).toBeVisible();
     await expect(page.locator(testId("folder-btn-Changed"))).not.toBeVisible();
   }
+});
+
+test("deleting a different folder keeps the current folder open", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Sidebar only");
+  await seedLocalStorage(page, {
+    folders: [
+      makeFolder({ id: "keep", name: "Keep" }),
+      makeFolder({ id: "remove", name: "Remove" }),
+    ],
+    notes: {
+      active: makeNote({ id: "active", folderId: "keep", text: "Writing" }),
+    },
+  });
+  await page.reload();
+  await page.getByTestId("folder-btn-Keep").click();
+  await page.getByTestId("delete-folder-Remove").click();
+  await page.getByTestId("delete-folder-confirm").click();
+  await expect(page.getByTestId("folder-btn-Remove")).toHaveCount(0);
+  await expect(page.getByTestId("note-card-active")).toBeVisible();
 });
