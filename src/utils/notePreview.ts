@@ -1,7 +1,19 @@
+const editorEntities: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&nbsp;": " ",
+};
+
 export function stripHtml(html: string): string {
   if (!html) return "";
-  return html.replace(/<\/?([a-z][\w-]*)\b[^>]*>/gi, (_, tag: string) =>
+  const text = html.replace(/<\/?([a-z][\w-]*)\b[^>]*>/gi, (_, tag: string) =>
     /^(p|br|div|h[1-6]|li|ul|ol|blockquote|pre|hr)$/i.test(tag) ? "\n" : "",
+  );
+  // Decode after stripping tags so literal text like &lt;p&gt; survives.
+  return text.replace(
+    /&(?:amp|lt|gt|nbsp);/g,
+    (entity) => editorEntities[entity],
   );
 }
 

@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { getPreviewText, stripHtml } from "../../src/utils/notePreview";
 
 describe("notePreview", () => {
+  it("decodes editor text once after stripping markup", () => {
+    expect(getPreviewText("<p>&lt;tag&gt; A&nbsp;&amp; B &amp;lt;</p>")).toBe(
+      "<tag> A & B &lt;",
+    );
+  });
+
   it("strips html tags", () => {
     expect(stripHtml("<p>Hello <b>world</b></p>")).toBe("\nHello world\n");
   });

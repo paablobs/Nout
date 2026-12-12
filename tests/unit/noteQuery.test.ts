@@ -25,6 +25,12 @@ describe("searchNotes", () => {
     note({ id: "c", text: "" }),
   ];
 
+  it("matches visible characters without matching entity names", () => {
+    const encoded = note({ text: "<p>R&amp;D&nbsp;&lt;3</p>" });
+    expect(searchNotes([encoded], "R&D <3")).toEqual([encoded]);
+    expect(searchNotes([encoded], "amp")).toEqual([]);
+  });
+
   it("matches case-insensitively across stripped html", () => {
     const results = searchNotes(notes, "MILK");
     expect(results.map((n) => n.id)).toEqual(["a"]);
