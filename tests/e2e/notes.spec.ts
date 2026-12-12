@@ -116,3 +116,38 @@ test("smilie shortcuts leave other punctuation alone", async ({ page }) => {
   await editor.pressSequentially(">.< ");
   await expect(editor).toContainText("😣");
 });
+
+test("keyboard selection survives actions on other cards", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Two-pane layout only");
+  await seedLocalStorage(page, {
+    notes: {
+      first: makeNote({ id: "first", text: "First", updatedAt: 3 }),
+      active: makeNote({ id: "active", text: "Writing", updatedAt: 2 }),
+      other: makeNote({ id: "other", text: "Other", updatedAt: 1 }),
+    },
+  });
+  await page.reload();
+  await page.getByRole("button", { name: /Writing/ }).press("Enter");
+  const editor = page.getByTestId("tiptap-editor");
+  await expect(editor).toContainText("Writing");
+  await page.getByTestId("fav-btn-other").click();
+  await expect(editor).toContainText("Writing");
+  await page.getByTestId("trash-btn-other").click();
+  await expect(page.getByTestId("note-card-other")).toHaveCount(0);
+  await expect(editor).toContainText("Writing");
+});
+
+test("highlights valid CSS hex colors only", async ({ page }) => {
+  await clickNav(page, "scratchpad");
+  const editor = page.locator(".ProseMirror");
+  await editor.fill("#123 #1234 #12345 #abcdef #abcdef12");
+  await expect(editor.locator(".color")).toHaveText([
+    "#123",
+    "#1234",
+    "#abcdef",
+    "#abcdef12",
+  ]);
+});

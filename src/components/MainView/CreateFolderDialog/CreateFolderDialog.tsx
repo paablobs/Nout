@@ -64,7 +64,7 @@ const CreateFolderDialog = ({
           />
         </DialogContent>
         <DialogActions>
-          <Button data-testid="create-folder-cancel" onClick={onClose}>
+          <Button data-testid="create-folder-cancel" onClick={handleClose}>
             Cancel
           </Button>
           <Button

@@ -75,6 +75,8 @@ export const SessionProvider = ({ children }: PropsWithChildren) => {
         setLoading(true);
         try {
           await signOut(auth);
+        } catch (error) {
+          reportError(`Sign-out failed: ${describeError(error)}`);
         } finally {
           setLoading(false);
         }

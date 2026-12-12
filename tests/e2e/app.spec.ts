@@ -35,7 +35,9 @@ test("shows new note button", async ({ page, isMobile }) => {
     await expect(page.locator(testId("fab-new-note"))).toBeVisible();
   } else {
     await openDrawerIfNeeded(page);
-    await expect(page.locator(testId("new-note-btn"))).toBeVisible();
+    const button = page.getByTestId("new-note-btn");
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAccessibleName("New note");
   }
 });
 

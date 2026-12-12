@@ -1,3 +1,5 @@
+import type { Folder } from "../../repositories/types";
+
 export interface CustomCardProps {
   id: string;
   text: string;
@@ -10,7 +12,7 @@ export interface CustomCardProps {
   onTrash?: (id: string) => void;
   onRestore?: (id: string) => void;
   onHide?: (id: string) => void;
-  folders?: { id: string; name: string; color?: string }[];
+  folders?: Folder[];
   onMoveToFolder?: (noteId: string, folderId: string) => void;
   folderId?: string | null;
   onSelect?: (id: string) => void;

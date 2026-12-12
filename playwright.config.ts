@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [["html", { outputFolder: "playwright-report" }], ["list"]],
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:15173",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -30,9 +30,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
+    command: "pnpm dev --port 15173 --strictPort",
+    url: "http://localhost:15173",
+    reuseExistingServer: false,
     timeout: 30000,
   },
 });

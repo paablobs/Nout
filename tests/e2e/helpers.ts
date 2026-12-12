@@ -79,19 +79,6 @@ export function makeFolder(overrides: Partial<SeedFolder> = {}): SeedFolder {
   };
 }
 
-export async function navigateToView(page: Page, view: string) {
-  const sidebarBtn = page.locator(testId(`nav-${view}`));
-  const bottomNavBtn = page.locator(
-    `[data-testid="bottom-nav"] button >> text="${view.charAt(0).toUpperCase() + view.slice(1)}"`,
-  );
-
-  if (await sidebarBtn.isVisible().catch(() => false)) {
-    await sidebarBtn.click();
-  } else if (await bottomNavBtn.isVisible().catch(() => false)) {
-    await bottomNavBtn.click();
-  }
-}
-
 export async function openDrawerIfNeeded(page: Page) {
   await page.locator(testId("nav-notes")).first().waitFor({ state: "visible" });
 }

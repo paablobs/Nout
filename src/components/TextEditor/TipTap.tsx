@@ -14,12 +14,18 @@ interface TiptapProps {
   content: string;
   onChange?: (content: string) => void;
   editable?: boolean;
+  autoFocus: boolean;
 }
 
 // create a lowlight instance
 const lowlight = createLowlight(all);
 
-const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
+const Tiptap = ({
+  content,
+  onChange,
+  autoFocus,
+  editable = true,
+}: TiptapProps) => {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -39,7 +45,7 @@ const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
     ],
     content: content ?? "",
     editable,
-    autofocus: "end",
+    autofocus: editable && autoFocus ? "end" : false,
     onUpdate: ({ editor: ed }) => {
       onChangeRef.current?.(ed.getHTML());
     },
