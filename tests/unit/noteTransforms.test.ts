@@ -110,6 +110,17 @@ describe("planFolderDeletion", () => {
     expect(plan.trashedNotes).toEqual([plan.nextNotes.inside]);
   });
 
+  it("preserves the retention deadline of notes already in trash", () => {
+    const old = note({
+      id: "old",
+      folderId: "f1",
+      isTrash: true,
+      trashedAt: 100,
+    });
+    const plan = planFolderDeletion({ old }, "f1", 1000);
+    expect(plan.trashedNotes[0].trashedAt).toBe(100);
+  });
+
   it("leaves everything alone when the folder has no notes", () => {
     const notes = { outside: note({ id: "outside" }) };
     const plan = planFolderDeletion(notes, "f1", 1000);

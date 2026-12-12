@@ -33,7 +33,10 @@ export function useLocalStorage<T>(
   const setState = React.useCallback(
     (v: T | ((prev: T) => T)) => {
       try {
-        const currentValue = parseStoredValue(store, initialValue);
+        const currentValue = parseStoredValue(
+          getLocalStorageItem(key),
+          initialValue,
+        );
         const nextState =
           typeof v === "function" ? (v as (prev: T) => T)(currentValue) : v;
 
@@ -46,19 +49,8 @@ export function useLocalStorage<T>(
         console.warn(e);
       }
     },
-    [key, store, initialValue],
+    [key, initialValue],
   );
-
-  const seededRef = React.useRef(false);
-  if (!seededRef.current) {
-    seededRef.current = true;
-    if (
-      getLocalStorageItem(key) === null &&
-      typeof initialValue !== "undefined"
-    ) {
-      setLocalStorageItem(key, initialValue);
-    }
-  }
 
   return [parseStoredValue(store, initialValue), setState];
 }

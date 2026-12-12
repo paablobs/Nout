@@ -40,6 +40,22 @@ describe("local repositories", () => {
     });
   });
 
+  it("keeps the folder available for retry if trashing notes fails", async () => {
+    const repository = createLocalFoldersRepository();
+    await repository.upsert(folder("f1"));
+    const write = vi.spyOn(storage, "set");
+    write.mockImplementation((key, value) => {
+      if (key !== "notes") return Map.prototype.set.call(storage, key, value);
+      throw new Error("Storage quota exceeded");
+    });
+
+    await expect(
+      repository.removeWithNotes("f1", [note("n1")]),
+    ).rejects.toThrow();
+    write.mockRestore();
+    expect(await repository.getAll()).toEqual([folder("f1")]);
+  });
+
   it("keeps parallel folder upserts for different IDs", async () => {
     const repository = createLocalFoldersRepository();
 
