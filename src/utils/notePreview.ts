@@ -1,6 +1,8 @@
 export function stripHtml(html: string): string {
   if (!html) return "";
-  return html.replace(/<[^>]*>/g, "\n");
+  return html.replace(/<\/?([a-z][\w-]*)\b[^>]*>/gi, (_, tag: string) =>
+    /^(p|br|div|h[1-6]|li|ul|ol|blockquote|pre|hr)$/i.test(tag) ? "\n" : "",
+  );
 }
 
 export function getPreviewText(html: string): string {

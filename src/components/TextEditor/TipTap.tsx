@@ -26,6 +26,7 @@ const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
+        codeBlock: false,
         link: { openOnClick: false },
       }),
       Highlight,
@@ -57,7 +58,7 @@ const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
     let cancelled = false;
     queueMicrotask(() => {
       if (!cancelled) {
-        editor.commands.setContent(content);
+        editor.commands.setContent(content, { emitUpdate: false });
       }
     });
     return () => {

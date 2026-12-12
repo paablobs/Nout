@@ -3,7 +3,13 @@ import { getPreviewText, stripHtml } from "../../src/utils/notePreview";
 
 describe("notePreview", () => {
   it("strips html tags", () => {
-    expect(stripHtml("<p>Hello <b>world</b></p>")).toBe("\nHello \nworld\n\n");
+    expect(stripHtml("<p>Hello <b>world</b></p>")).toBe("\nHello world\n");
+  });
+
+  it("keeps inline formatting on the preview line", () => {
+    expect(getPreviewText("<p>Hello <strong>world</strong><br>Next</p>")).toBe(
+      "Hello world",
+    );
   });
 
   it("uses the first non-empty line as the preview", () => {

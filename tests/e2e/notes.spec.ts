@@ -104,3 +104,15 @@ test("hide a note from Notes view", async ({ page, isMobile }) => {
   }
   await expect(page.locator(testId(`note-card-${noteId}`))).toBeVisible();
 });
+
+test("smilie shortcuts leave other punctuation alone", async ({ page }) => {
+  const note = makeNote();
+  await seedLocalStorage(page, { notes: { [note.id]: note } });
+  await page.reload();
+  await page.locator(testId(`note-card-${note.id}`)).click();
+  const editor = page.locator(testId("tiptap-editor")).locator(".ProseMirror");
+  await editor.pressSequentially(":-q ");
+  await expect(editor).toContainText(":-q");
+  await editor.pressSequentially(">.< ");
+  await expect(editor).toContainText("😣");
+});

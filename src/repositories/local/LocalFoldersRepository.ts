@@ -56,8 +56,8 @@ export function createLocalFoldersRepository(): FoldersRepository {
     },
 
     async removeWithNotes(folderId: string, notes: Note[]) {
-      await this.remove(folderId);
       await createLocalNotesRepository().upsertBatch(notes);
+      await this.remove(folderId);
     },
   };
 }

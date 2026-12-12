@@ -30,6 +30,10 @@ describe("searchNotes", () => {
     expect(results.map((n) => n.id)).toEqual(["a"]);
   });
 
+  it("matches phrases across inline formatting", () => {
+    expect(searchNotes(notes, "list: milk")).toEqual([notes[0]]);
+  });
+
   it("matches plain text anywhere in the note", () => {
     const results = searchNotes(notes, "plan");
     expect(results.map((n) => n.id)).toEqual(["b"]);

@@ -65,7 +65,7 @@ export function planFolderDeletion(
     if (note.folderId === folderId) {
       const trashed = withTrashed(
         withFolderMoved({ ...note, isHidden: false }, null),
-        now,
+        note.isTrash ? (note.trashedAt ?? now) : now,
       );
       nextNotes[noteId] = trashed;
       trashedNotes.push(trashed);
