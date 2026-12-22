@@ -15,8 +15,8 @@ import {
 } from "@mui/material";
 import {
   DashboardCustomizeOutlined as DashboardCustomizeIcon,
-  DeleteOutline as DeleteIcon,
-  StarOutline as StarIcon,
+  DeleteOutlined as DeleteIcon,
+  StarBorder as StarIcon,
   FolderOutlined as FolderIcon,
   ClearOutlined as ClearIcon,
   NotesOutlined as NotesIcon,
@@ -78,9 +78,18 @@ const Sidebar = ({
   onNewNote,
 }: LeftPanelProps) => {
   return (
-    <Grid container spacing={0} direction={"column"} height={"100%"}>
+    <Grid
+      container
+      spacing={0}
+      sx={{ flexDirection: "column", height: "100%" }}
+    >
       {offline && (
-        <Box paddingX={2} paddingTop={2}>
+        <Box
+          sx={{
+            paddingX: 2,
+            paddingTop: 2,
+          }}
+        >
           <Chip
             data-testid="offline-chip"
             icon={<WifiOffIcon />}
@@ -94,7 +103,9 @@ const Sidebar = ({
         <List>
           <ListItem sx={{ paddingRight: 0, paddingTop: 0 }}>
             <ListItemText
-              slotProps={{ primary: { fontSize: "2rem", fontWeight: "bold" } }}
+              slotProps={{
+                primary: { sx: { fontSize: "2rem", fontWeight: "bold" } },
+              }}
             >
               <CodeIcon
                 sx={{
@@ -184,7 +195,13 @@ const Sidebar = ({
           <Divider sx={{ margin: 2 }} />
         </List>
       </Grid>
-      <Grid size="grow" overflow={"auto"} sx={{ scrollbarGutter: "stable" }}>
+      <Grid
+        size="grow"
+        sx={{
+          overflow: "auto",
+          scrollbarGutter: "stable",
+        }}
+      >
         <List>
           {loading ? (
             <ListItem disablePadding>
@@ -238,14 +255,16 @@ const Sidebar = ({
                   </ListItemIcon>
                   <ListItemText
                     primary={folder.name}
-                    primaryTypographyProps={{
-                      noWrap: true,
-                      sx: {
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
+                    sx={{ minWidth: 0 }}
+                    slotProps={{
+                      primary: {
+                        noWrap: true,
+                        sx: {
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        },
                       },
                     }}
-                    sx={{ minWidth: 0 }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -255,16 +274,24 @@ const Sidebar = ({
       </Grid>
       <Grid
         size="auto"
-        marginBottom={1}
-        padding={2}
         style={{
           alignItems: "center",
           display: "flex",
           flexDirection: "column",
         }}
+        sx={{
+          marginBottom: 1,
+          padding: 2,
+        }}
       >
         {cloudConnected && signedInEmail && (
-          <Typography variant="body2" color="text.secondary" marginBottom={1}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              marginBottom: 1,
+            }}
+          >
             Signed as: {signedInEmail}
           </Typography>
         )}
@@ -272,8 +299,10 @@ const Sidebar = ({
           <Typography
             data-testid="local-only-hint"
             variant="body2"
-            color="text.secondary"
-            marginBottom={1}
+            sx={{
+              color: "text.secondary",
+              marginBottom: 1,
+            }}
           >
             Notes are stored in this browser only.
           </Typography>

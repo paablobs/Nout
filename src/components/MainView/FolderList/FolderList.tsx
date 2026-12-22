@@ -51,7 +51,13 @@ const FolderList = ({
 
   if (folders.length === 0) {
     return (
-      <Box paddingX={2} paddingY={6} textAlign="center">
+      <Box
+        sx={{
+          paddingX: 2,
+          paddingY: 6,
+          textAlign: "center",
+        }}
+      >
         <p style={{ color: "rgba(255,255,255,0.6)" }}>
           No folders yet. Create one to organize your notes.
         </p>
@@ -73,7 +79,12 @@ const FolderList = ({
   return (
     <>
       {onAddFolder && (
-        <Box paddingX={2} paddingY={1}>
+        <Box
+          sx={{
+            paddingX: 2,
+            paddingY: 1,
+          }}
+        >
           <Button
             data-testid="new-folder-btn"
             variant="outlined"

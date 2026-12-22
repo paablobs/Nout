@@ -145,7 +145,7 @@ const SettingsDialog = ({
             component="label"
             htmlFor="accent-custom"
             variant="body2"
-            color={isCustom ? "text.primary" : "text.secondary"}
+            sx={{ color: isCustom ? "text.primary" : "text.secondary" }}
           >
             Custom color
           </Typography>

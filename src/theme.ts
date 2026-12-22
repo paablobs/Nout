@@ -69,6 +69,14 @@ export const createNoutTheme = (accent: string = DEFAULT_ACCENT): Theme => {
           },
         },
       },
+      // MUI 9 narrowed this to 36px; keep the previous icon-to-label spacing.
+      MuiListItemIcon: {
+        styleOverrides: {
+          root: {
+            minWidth: 56,
+          },
+        },
+      },
       MuiDialog: {
         defaultProps: {
           slotProps: { paper: { elevation: 2 } },

@@ -7,7 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 import type { Note } from "../../../hooks/useNotes";
 import Tiptap from "../../TextEditor/TipTap";
