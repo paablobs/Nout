@@ -11,12 +11,12 @@ This is not a style guide — it is a _mental architecture guide_.
 
 - **React 19** + **TypeScript** + **Vite**
 - **Firebase (Firestore)** for cloud sync (optional, offline-first by default)
-- **Material UI (MUI)** for UI components, dark theme in `src/theme.ts`
+- **Material UI (MUI) v9** for UI components, dark theme in `src/theme.ts`
 - **Tiptap** for rich-text editing (notes stored as HTML). Extensions: StarterKit, Highlight, Typography, ColorHighlighter, SmilieReplacer, CodeBlockLowlight
 
 ### Package Manager
 
-- **pnpm** (v11.9.0) — enforced via `preinstall` script
+- **pnpm** (v12.30.1) — enforced via `preinstall` script
 - Never use npm or yarn
 
 ### Linting & Formatting
@@ -29,7 +29,7 @@ This is not a style guide — it is a _mental architecture guide_.
 ### Testing
 
 - **Vitest** for unit tests (`tests/unit/`, config `vitest.unit.config.ts`)
-- **Firebase Emulators** for rules + repository integration tests (`tests/firebase/`, config `vitest.firebase.config.ts`, Java 21+ required)
+- **Firebase Emulators** for rules + repository integration tests (`tests/firebase/`, config `vitest.firebase.config.ts`, Java 25+ required)
 - **Playwright** for E2E tests (`tests/e2e/`, projects: chromium, pixel-7, ipad)
 - Run: `pnpm test` (unit + firebase), `pnpm test:unit` (unit only), `pnpm test:firebase` (emulator only), `pnpm test:e2e` (Playwright)
 - CI (`.github/workflows/ci.yml`, required on PRs): lint, format:check, build, unit, firebase, then e2e on Chromium/WebKit
@@ -89,7 +89,7 @@ There is no `category` field. Legacy `category` values are stripped on write and
 ## 0.2. Commands
 
 ```bash
-pnpm install    # Node 24 (.nvmrc); Java 21+ is also needed for the Firebase emulators
+pnpm install    # Node 24 (.nvmrc); Java 25+ is also needed for the Firebase emulators
 pnpm dev        # Vite dev server
 pnpm build      # production build; `prebuild` regenerates the OG image first
 pnpm preview    # preview the production build
@@ -134,7 +134,7 @@ Breakpoints live in `src/theme.ts`: phone below 768px, tablet 768–1023px, desk
 
 **Unit (Vitest, `pnpm test:unit`)** — pure data-layer logic: note schema normalization, sign-in migration planning, trash purge selection, note transforms, search and sorting, relative-time formatting, previews, accent normalization, contrast-safe palette derivation and the cloud accent format.
 
-**Firebase security and integration (emulator, `pnpm test:firebase`)** — runs against the Firebase Auth + Firestore emulators (Java 21+). Covers:
+**Firebase security and integration (emulator, `pnpm test:firebase`)** — runs against the Firebase Auth + Firestore emulators (Java 25+). Covers:
 
 - Auth emulator anonymous sign-up flow
 - Rules deny unauthenticated access, allow owner CRUD for notes/folders/scratchpad, and deny cross-user access
@@ -420,7 +420,7 @@ This project uses **oxlint** and **oxfmt** (not ESLint/Prettier).
 ## 10.2. Testing discipline
 
 - Pure logic → `tests/unit/` (Vitest). Add cases alongside `noteTransforms`, `noteSchema`, `noteMigration`, `noteLifecycle`, `noteQuery`, `filteredNotes`, `accentTheme` tests.
-- Rules or repository behavior → `tests/firebase/` (emulator, Java 21+). Keep `firestore.rules`, `noteSchema.ts`, `accentTheme.ts` (`serializeAccent`) and cloud repositories consistent; the security test asserts exact allowed/denied shapes, including the `meta/theme` doc.
+- Rules or repository behavior → `tests/firebase/` (emulator, Java 25+). Keep `firestore.rules`, `noteSchema.ts`, `accentTheme.ts` (`serializeAccent`) and cloud repositories consistent; the security test asserts exact allowed/denied shapes, including the `meta/theme` doc.
 - User flows → `tests/e2e/` (Playwright, offline-only seeded localStorage). Phone navigation changes require updates to `phone-drill-down.spec.ts`; theme and Settings dialog flows live in `theme.spec.ts` (the signed-in sync path can't run offline, so it is covered by the rules tests).
 
 ---

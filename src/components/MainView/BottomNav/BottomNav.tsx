@@ -1,8 +1,8 @@
 import { BottomNavigation, BottomNavigationAction } from "@mui/material";
 import NotesIcon from "@mui/icons-material/NotesOutlined";
-import StarIcon from "@mui/icons-material/StarOutline";
+import StarIcon from "@mui/icons-material/StarBorder";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
-import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import ScratchpadIcon from "@mui/icons-material/DashboardCustomizeOutlined";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 

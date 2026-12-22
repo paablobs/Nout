@@ -611,15 +611,15 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         )}
         {showList && (
           <Grid
+            className="mainView__middlePanel"
             sx={{
+              gap: 1,
+              padding: 1,
+              paddingX: isPhone ? 1 : 0,
               maxWidth: isPhone ? "100%" : 400,
               minWidth: 0,
               flex: isPhone ? "1 1 100%" : undefined,
             }}
-            className="mainView__middlePanel"
-            gap={1}
-            padding={1}
-            paddingX={isPhone ? 1 : 0}
           >
             {showFolderList ? (
               <FolderList

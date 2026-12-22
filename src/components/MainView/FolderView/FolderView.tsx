@@ -32,13 +32,29 @@ interface MiddlePanelProps {
 
 const EmptyState = ({ text, action }: { text: string; action?: ReactNode }) => (
   <Box
-    paddingX={2}
-    paddingY={6}
-    textAlign="center"
     data-testid="notes-empty-state"
+    sx={{
+      paddingX: 2,
+      paddingY: 6,
+      textAlign: "center",
+    }}
   >
-    <Typography color="text.secondary">{text}</Typography>
-    {action ? <Box marginTop={2}>{action}</Box> : null}
+    <Typography
+      sx={{
+        color: "text.secondary",
+      }}
+    >
+      {text}
+    </Typography>
+    {action ? (
+      <Box
+        sx={{
+          marginTop: 2,
+        }}
+      >
+        {action}
+      </Box>
+    ) : null}
   </Box>
 );
 
@@ -64,7 +80,12 @@ const FolderView = ({
     return (
       <>
         {Array.from({ length: 4 }).map((_, index) => (
-          <Box key={`notes-loading-${index}`} padding={1}>
+          <Box
+            key={`notes-loading-${index}`}
+            sx={{
+              padding: 1,
+            }}
+          >
             <Skeleton variant="rounded" height={82} />
           </Box>
         ))}
