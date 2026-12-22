@@ -154,7 +154,24 @@ Breakpoints live in `src/theme.ts`: phone below 768px, tablet 768–1023px, desk
 - Accent themes: default look, stored and invalid accents, picking a preset or custom color in Settings (desktop and phone), dark colors lifted for contrast, reset, and the sign-in button following the accent
 - Phone drill-down: list to editor navigation, back-button history, bottom nav, folders root, compact cards, FAB visibility
 
-`pnpm test` runs the full suite of unit + firebase tests. CI (`.github/workflows/ci.yml`, required on PRs) runs `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test:unit`, `pnpm test:firebase`, then installs Chromium/WebKit and runs `pnpm test:e2e`.
+`pnpm test` runs the full suite of unit + firebase tests. CI (`.github/workflows/ci.yml`, required on PRs) runs `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test:unit`, `pnpm test:firebase`, then installs Chromium/WebKit and runs `pnpm test:e2e`. On pushes to `master`, a `release` job follows (see 0.6).
+
+---
+
+## 0.6. Releases
+
+[semantic-release](https://semantic-release.gitbook.io/) (`.releaserc.json`) runs in the `release` job of `ci.yml` on every push to `master`, after the `quality` job passes. It creates a `vX.Y.Z` git tag and a GitHub Release with generated notes. Nothing is published to npm or committed back to the repo, so the tags are the source of truth and `version` in `package.json` stays `0.0.0`. Releases do not gate the Firebase deploy, which runs separately on merge.
+
+The version comes from [Conventional Commits](https://www.conventionalcommits.org/) messages:
+
+| Commit                                                        | Release |
+| ------------------------------------------------------------- | ------- |
+| `fix: …`, `perf: …`, `git revert` commits                     | patch   |
+| `feat: …`                                                     | minor   |
+| `feat!: …` (any type with `!`) or a `BREAKING CHANGE:` footer | major   |
+| `docs`, `chore`, `refactor`, `test`, `ci`, `style`, `build`   | none    |
+
+When squash-merging a PR, the squash commit message is what gets analyzed, so check that its title is a Conventional Commit before confirming. With GitHub's default settings, a single-commit PR takes that commit's message, not the PR title.
 
 ---
 
