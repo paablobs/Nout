@@ -158,20 +158,22 @@ Breakpoints live in `src/theme.ts`: phone below 768px, tablet 768–1023px, desk
 
 ---
 
-## 0.6. Releases
+## 0.6. Commits and releases
 
-[semantic-release](https://semantic-release.gitbook.io/) (`.releaserc.json`) runs in the `release` job of `ci.yml` on every push to `master`, after the `quality` job passes. It creates a `vX.Y.Z` git tag and a GitHub Release with generated notes. Nothing is published to npm or committed back to the repo, so the tags are the source of truth and `version` in `package.json` stays `0.0.0`. Releases do not gate the Firebase deploy, which runs separately on merge.
+- **Every commit follows [Conventional Commits](https://www.conventionalcommits.org)** (`feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`, `style:`, `revert:`; `!` or `BREAKING CHANGE:` for breaking changes). The version comes from it. Nothing lints the message, so check it before committing.
+- **The commit subject is the release-note line**, so write it for the people who use the app. Internal work (workflows, scripts, docs) goes under `ci:`/`chore:`/`docs:` even when it fixes something.
+- **Commits are authored by whoever makes them** (the configured git `user.name` and `user.email`). No `Co-Authored-By` or other attribution lines in commits or PRs.
+- **Never work on `master`**: every push deploys to production and can publish a release. Work on your own branch (`feat/…`, `fix/…`) and do not merge unless asked.
+- **Releases are automatic.** [semantic-release](https://semantic-release.gitbook.io/) (`.releaserc.json`) runs in the `release` job of `ci.yml` on every push to `master`, after the `quality` job passes. It creates the `vX.Y.Z` tag and a GitHub Release with generated notes. **Do not bump versions or create tags by hand.**
+- Nothing is published to npm or committed back to the repo, so the tags are the source of truth and `version` in `package.json` stays `0.0.0`. Releases do not gate the Firebase deploy.
 
-The version comes from [Conventional Commits](https://www.conventionalcommits.org/) messages:
+| Commit                                      | Release |
+| ------------------------------------------- | ------- |
+| `feat`, `fix`, `perf`, `git revert` commits | patch   |
+| Breaking change (`!` or `BREAKING CHANGE:`) | minor   |
+| `docs`, `chore`, `ci` and the rest          | none    |
 
-| Commit                                                        | Release |
-| ------------------------------------------------------------- | ------- |
-| `fix: …`, `perf: …`, `git revert` commits                     | patch   |
-| `feat: …`                                                     | minor   |
-| `feat!: …` (any type with `!`) or a `BREAKING CHANGE:` footer | major   |
-| `docs`, `chore`, `refactor`, `test`, `ci`, `style`, `build`   | none    |
-
-When squash-merging a PR, the squash commit message is what gets analyzed, so check that its title is a Conventional Commit before confirming. With GitHub's default settings, a single-commit PR takes that commit's message, not the PR title.
+Major versions are never automatic. When squash-merging a PR, the squash commit message is what gets analyzed, so check that its title is a Conventional Commit before confirming. With GitHub's default settings, a single-commit PR takes that commit's message, not the PR title.
 
 ---
 
