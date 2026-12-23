@@ -6,7 +6,12 @@
   border: none;
   outline: none;
   overflow-x: auto;
-  padding-right: 24px;
+  padding-inline: 24px;
+}
+
+/* Marks the writable area; read-only (trash) notes keep the page background. */
+.editor[contenteditable="true"] {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 /* Color swatches */
