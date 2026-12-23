@@ -11,6 +11,7 @@ interface DialogState {
   folderToRename: Folder | null;
   openSignOut: boolean;
   openSettings: boolean;
+  openDeleteAccount: boolean;
 }
 
 export type DialogAction =
@@ -25,7 +26,9 @@ export type DialogAction =
   | { type: "openSignOut" }
   | { type: "closeSignOut" }
   | { type: "openSettings" }
-  | { type: "closeSettings" };
+  | { type: "closeSettings" }
+  | { type: "openDeleteAccount" }
+  | { type: "closeDeleteAccount" };
 
 const initialDialogState: DialogState = {
   openCreateFolder: false,
@@ -36,6 +39,7 @@ const initialDialogState: DialogState = {
   folderToRename: null,
   openSignOut: false,
   openSettings: false,
+  openDeleteAccount: false,
 };
 
 function dialogReducer(state: DialogState, action: DialogAction): DialogState {
@@ -72,6 +76,10 @@ function dialogReducer(state: DialogState, action: DialogAction): DialogState {
       return { ...state, openSettings: true };
     case "closeSettings":
       return { ...state, openSettings: false };
+    case "openDeleteAccount":
+      return { ...state, openSettings: false, openDeleteAccount: true };
+    case "closeDeleteAccount":
+      return { ...state, openDeleteAccount: false };
   }
 }
 

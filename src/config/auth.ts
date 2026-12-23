@@ -2,10 +2,12 @@ import {
   browserLocalPersistence,
   GoogleAuthProvider,
   getAuth,
+  reauthenticateWithPopup,
   setPersistence,
   signInWithPopup,
   signInWithRedirect,
   type Auth,
+  type User,
   type UserCredential,
 } from "firebase/auth";
 import { app, firebaseEnabled } from "./firebase";
@@ -44,3 +46,8 @@ export const signInWithGoogle = async (): Promise<UserCredential | null> => {
     throw error;
   }
 };
+
+// Firebase only deletes an account after a recent sign-in. Popup only: it has
+// to be called straight from the click that asked for the deletion.
+export const reauthenticateWithGoogle = (user: User) =>
+  reauthenticateWithPopup(user, googleProvider);

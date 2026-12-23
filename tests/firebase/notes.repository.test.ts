@@ -22,6 +22,7 @@ import {
 } from "firebase/firestore";
 import { createCloudNotesRepository } from "../../src/repositories/cloud/CloudNotesRepository";
 import { createCloudFoldersRepository } from "../../src/repositories/cloud/CloudFoldersRepository";
+import { deleteUserData } from "../../src/repositories/cloud/deleteUserData";
 import { normalizeNote } from "../../src/utils/noteSchema";
 import type { Note } from "../../src/repositories/types";
 
@@ -263,5 +264,30 @@ describe("Cloud repositories against the emulator", () => {
       collection(firestore, "users", uid, "notes"),
     );
     expect(snapshot.size).toBe(1);
+  });
+
+  it("removes every document of the user when the account is deleted", async () => {
+    await notesRepo().upsert(makeNote({ id: "to-delete" }));
+    await createCloudFoldersRepository(firestore, uid).upsert({
+      id: "folder-to-delete",
+      name: "Work",
+    });
+    await setDoc(doc(firestore, "users", uid, "meta", "scratchpad"), {
+      value: "x",
+    });
+    await setDoc(doc(firestore, "users", uid, "meta", "theme"), {
+      value: "#ff8800",
+    });
+
+    await deleteUserData(firestore, uid);
+
+    for (const name of ["notes", "folders"]) {
+      const snapshot = await getDocs(collection(firestore, "users", uid, name));
+      expect(snapshot.empty).toBe(true);
+    }
+    for (const name of ["scratchpad", "theme"]) {
+      const snapshot = await getDoc(doc(firestore, "users", uid, "meta", name));
+      expect(snapshot.exists()).toBe(false);
+    }
   });
 });

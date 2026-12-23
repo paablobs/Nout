@@ -82,6 +82,7 @@ There is no `category` field. Legacy `category` values are stripped on write and
 - Search is a plain-text match over the HTML content, within Notes, Favorites and Folders views. Note previews are sanitized text extracted from the HTML.
 - Trash restores notes and purges them automatically after 30 days.
 - Accent themes: a preset or any custom color, chosen in Settings (sidebar footer on desktop, account menu on phone). Dark picks are lightened automatically so they stay readable, and the default look is unchanged until an accent is picked. The Google sign-in button follows the accent.
+- Signed-in users can delete their account from Settings: after a fresh Google sign-in, `AccountDeletionGate` unmounts the app, `deleteUserData` removes every doc under `users/{uid}`, then the Auth user and local data are removed. A new collection or meta doc must be added to `deleteUserData`.
 - Errors surface in a snackbar instead of dying in the console. The app ships a generated OG image and SEO meta for `nout.it`.
 
 ---

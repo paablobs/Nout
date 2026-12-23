@@ -130,6 +130,9 @@ export function useCloudSync<T>({
 
         setCloudLoading(false);
         if (snapshot.exists()) {
+          // A doc that disappears later was deleted elsewhere (for example
+          // with the account): don't seed it again.
+          seededRef.current = true;
           const remoteValue = deserialize(
             (snapshot.data() as { value?: unknown }).value,
           );
