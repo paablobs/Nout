@@ -25,6 +25,7 @@ import {
   sortByUpdatedAtDesc,
 } from "../../utils/noteQuery";
 import { useSession } from "../../contexts/SessionContext";
+import DeleteAccountDialog from "./DeleteAccountDialog/DeleteAccountDialog";
 import CreateFolderDialog from "./CreateFolderDialog/CreateFolderDialog";
 import DeleteFolderDialog from "./DeleteFolderDialog/DeleteFolderDialog";
 import EmptyTrashDialog from "./EmptyTrashDialog/EmptyTrashDialog";
@@ -148,6 +149,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     folderToRename,
     openSignOut,
     openSettings,
+    openDeleteAccount,
   } = dialogState;
 
   const {
@@ -155,6 +157,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     loading: sessionLoading,
     signIn,
     signOut,
+    deleteAccount,
     firebaseEnabled,
   } = useSession();
 
@@ -447,6 +450,11 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     void signOut();
   };
 
+  const handleConfirmDeleteAccount = () => {
+    dialogDispatch({ type: "closeDeleteAccount" });
+    void deleteAccount();
+  };
+
   const handleViewChange = (view: SelectedView) => {
     const shouldClearFolder =
       isPhone &&
@@ -736,6 +744,15 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         accent={accent}
         onAccentChange={onAccentChange}
         onClose={() => dialogDispatch({ type: "closeSettings" })}
+        onDeleteAccount={
+          user ? () => dialogDispatch({ type: "openDeleteAccount" }) : undefined
+        }
+      />
+      <DeleteAccountDialog
+        isOpen={openDeleteAccount}
+        fullScreen={isPhone}
+        onConfirm={handleConfirmDeleteAccount}
+        onClose={() => dialogDispatch({ type: "closeDeleteAccount" })}
       />
     </div>
   );

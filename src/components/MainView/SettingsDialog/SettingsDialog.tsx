@@ -21,6 +21,8 @@ interface SettingsDialogProps {
   accent: string;
   onAccentChange: (accent: string) => void;
   onClose: () => void;
+  // Only passed when signed in.
+  onDeleteAccount?: () => void;
 }
 
 const SWATCH_SIZE = 40;
@@ -69,6 +71,7 @@ const SettingsDialog = ({
   accent,
   onAccentChange,
   onClose,
+  onDeleteAccount,
 }: SettingsDialogProps) => {
   const isDefault = accent === DEFAULT_ACCENT;
   const isCustom =
@@ -150,6 +153,21 @@ const SettingsDialog = ({
             Custom color
           </Typography>
         </Box>
+        {onDeleteAccount && (
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="subtitle2" component="h3" gutterBottom>
+              Account
+            </Typography>
+            <Button
+              data-testid="delete-account-open"
+              color="error"
+              variant="outlined"
+              onClick={onDeleteAccount}
+            >
+              Delete account
+            </Button>
+          </Box>
+        )}
       </DialogContent>
       <DialogActions>
         <Button
