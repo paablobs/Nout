@@ -1,95 +1,66 @@
 import {
+  Avatar,
   Box,
+  Button,
   Chip,
-  ListItem,
+  Divider,
+  IconButton,
+  List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  IconButton,
-  List,
-  Divider,
-  Button,
-  Grid,
-  Skeleton,
+  Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
-  DashboardCustomizeOutlined as DashboardCustomizeIcon,
-  DeleteOutlined as DeleteIcon,
-  StarBorder as StarIcon,
-  FolderOutlined as FolderIcon,
-  ClearOutlined as ClearIcon,
-  NotesOutlined as NotesIcon,
-  CreateNewFolderOutlined as CreateNewFolderIcon,
-  EditNoteOutlined as NewNoteIcon,
-  EditOutlined as RenameFolderIcon,
+  CloudDoneOutlined as SyncedIcon,
+  CloudOffOutlined as LocalIcon,
   CodeOutlined as CodeIcon,
-  WifiOffOutlined as WifiOffIcon,
+  EditNoteOutlined as NewNoteIcon,
   SettingsOutlined as SettingsIcon,
+  WifiOffOutlined as WifiOffIcon,
 } from "@mui/icons-material";
-import { yellow } from "@mui/material/colors";
 
-import { selectedView, type SelectedView } from "../../../utils/selectedView";
-import { DEFAULT_CATEGORY } from "../../../utils/constants";
+import { selectedView } from "../../../utils/selectedView";
+import { canCreateNote, NAV_ITEMS } from "./navItems";
+import SidebarFolders from "./SidebarFolders";
+import type { SidebarProps } from "./Sidebar.types";
 
-interface Folder {
-  id: string;
-  name: string;
-  color?: string;
-}
+const Sidebar = (props: SidebarProps) => {
+  const {
+    currentView,
+    counts,
+    loading,
+    cloudEnabled,
+    cloudConnected,
+    signedInEmail,
+    offline,
+    onCloudSignIn,
+    onCloudSignOut,
+    onOpenSettings,
+    onViewChange,
+    onNewNote,
+  } = props;
+  const navCounts: Partial<Record<string, number>> = {
+    [selectedView.NOTES]: counts.notes,
+    [selectedView.FAVORITES]: counts.favorites,
+  };
 
-interface LeftPanelProps {
-  currentView: SelectedView;
-  selectedFolderId: string | null;
-  folders: Folder[];
-  loading: boolean;
-  cloudEnabled: boolean;
-  cloudConnected: boolean;
-  signedInEmail: string | null;
-  offline: boolean;
-  onCloudSignIn: () => Promise<void>;
-  onCloudSignOut: () => void;
-  onOpenSettings: () => void;
-  onViewChange: (view: SelectedView) => void;
-  onFolderSelect: (folderId: string) => void;
-  onAddFolder: () => void;
-  onDeleteFolder: (folder: Folder) => void;
-  onRenameFolder: (folder: Folder) => void;
-  onNewNote: () => void;
-}
-
-const Sidebar = ({
-  currentView,
-  selectedFolderId,
-  folders,
-  loading,
-  cloudEnabled,
-  cloudConnected,
-  signedInEmail,
-  offline,
-  onCloudSignIn,
-  onCloudSignOut,
-  onOpenSettings,
-  onViewChange,
-  onFolderSelect,
-  onAddFolder,
-  onDeleteFolder,
-  onRenameFolder,
-  onNewNote,
-}: LeftPanelProps) => {
   return (
-    <Grid
-      container
-      spacing={0}
-      sx={{ flexDirection: "column", height: "100%" }}
-    >
+    <Stack sx={{ height: "100%", bgcolor: "background.default" }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ alignItems: "center", px: 2, pt: 2, pb: 1.5 }}
+      >
+        <CodeIcon color="primary" sx={{ fontSize: 32 }} />
+        <Typography variant="h5" component="div" sx={{ fontWeight: 700 }}>
+          Nout
+        </Typography>
+      </Stack>
       {offline && (
-        <Box
-          sx={{
-            paddingX: 2,
-            paddingTop: 2,
-          }}
-        >
+        <Box sx={{ px: 2, pb: 1 }}>
           <Chip
             data-testid="offline-chip"
             icon={<WifiOffIcon />}
@@ -99,224 +70,86 @@ const Sidebar = ({
           />
         </Box>
       )}
-      <Grid size="auto">
-        <List>
-          <ListItem sx={{ paddingRight: 0, paddingTop: 0 }}>
-            <ListItemText
-              slotProps={{
-                primary: { sx: { fontSize: "2rem", fontWeight: "bold" } },
-              }}
-            >
-              <CodeIcon
-                sx={{
-                  fontSize: "3rem",
-                  marginRight: 1,
-                  verticalAlign: "top",
-                }}
-              />
-              Nout
-            </ListItemText>
-            {currentView !== selectedView.TRASH &&
-              currentView !== selectedView.SCRATCHPAD && (
-                <Button
-                  data-testid="new-note-btn"
-                  variant="contained"
-                  color="secondary"
-                  onClick={onNewNote}
-                  disabled={loading}
-                  sx={{
-                    aspectRatio: "1 / 1",
-                    minWidth: 0,
-                    borderRadius: "50%",
-                    padding: 1,
-                    marginRight: "10px",
-                  }}
-                >
-                  <NewNoteIcon fontSize="large" />
-                </Button>
-              )}
-          </ListItem>
-          <ListItem disablePadding>
-            <ListItemButton
-              data-testid="nav-scratchpad"
-              selected={currentView === selectedView.SCRATCHPAD}
-              onClick={() => onViewChange(selectedView.SCRATCHPAD)}
-            >
-              <ListItemIcon>
-                <DashboardCustomizeIcon />
-              </ListItemIcon>
-              <ListItemText primary="Scratchpad" />
-            </ListItemButton>
-          </ListItem>
-          <ListItem disablePadding>
-            <ListItemButton
-              data-testid="nav-notes"
-              selected={currentView === selectedView.NOTES}
-              onClick={() => onViewChange(selectedView.NOTES)}
-            >
-              <ListItemIcon>
-                <NotesIcon />
-              </ListItemIcon>
-              <ListItemText primary={DEFAULT_CATEGORY} />
-            </ListItemButton>
-          </ListItem>
-          <ListItem disablePadding>
-            <ListItemButton
-              data-testid="nav-favorites"
-              selected={currentView === selectedView.FAVORITES}
-              onClick={() => onViewChange(selectedView.FAVORITES)}
-            >
-              <ListItemIcon>
-                <StarIcon />
-              </ListItemIcon>
-              <ListItemText primary="Favorites" />
-            </ListItemButton>
-          </ListItem>
-          <ListItem disablePadding>
-            <ListItemButton
-              data-testid="nav-trash"
-              selected={currentView === selectedView.TRASH}
-              onClick={() => onViewChange(selectedView.TRASH)}
-            >
-              <ListItemIcon>
-                <DeleteIcon />
-              </ListItemIcon>
-              <ListItemText primary="Trash" />
-            </ListItemButton>
-          </ListItem>
-          <ListItem disablePadding>
-            <ListItemButton data-testid="nav-add-folder" onClick={onAddFolder}>
-              <ListItemIcon>
-                <CreateNewFolderIcon />
-              </ListItemIcon>
-              <ListItemText primary="Add folder" />
-            </ListItemButton>
-          </ListItem>
-          <Divider sx={{ margin: 2 }} />
-        </List>
-      </Grid>
-      <Grid
-        size="grow"
-        sx={{
-          overflow: "auto",
-          scrollbarGutter: "stable",
-        }}
+      {canCreateNote(currentView) && (
+        <Box sx={{ px: 2, pb: 1 }}>
+          <Button
+            data-testid="new-note-btn"
+            fullWidth
+            variant="contained"
+            color="primary"
+            size="large"
+            startIcon={<NewNoteIcon />}
+            disabled={loading}
+            onClick={onNewNote}
+            sx={{ textTransform: "none", fontWeight: 700 }}
+          >
+            New note
+          </Button>
+        </Box>
+      )}
+      <List dense>
+        {NAV_ITEMS.map((item) => (
+          <ListItemButton
+            key={item.view}
+            data-testid={`nav-${item.view}`}
+            selected={currentView === item.view}
+            onClick={() => onViewChange(item.view)}
+            sx={{ borderRadius: 2, mx: 1 }}
+          >
+            <ListItemIcon sx={{ minWidth: 36 }}>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} />
+            {navCounts[item.view] !== undefined && (
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                {navCounts[item.view]}
+              </Typography>
+            )}
+          </ListItemButton>
+        ))}
+      </List>
+      <Divider sx={{ mx: 2 }} />
+      <SidebarFolders {...props} />
+      <Divider />
+      <Stack
+        direction="row"
+        spacing={1.25}
+        sx={{ alignItems: "center", px: 2, py: 1 }}
       >
-        <List>
-          {loading ? (
-            <ListItem disablePadding>
-              <div style={{ width: "100%", padding: "8px" }}>
-                <Skeleton variant="rounded" height={48} />
-              </div>
-            </ListItem>
+        <Avatar sx={{ width: 32, height: 32 }}>
+          {cloudConnected ? (
+            <SyncedIcon fontSize="small" />
           ) : (
-            folders.map((folder) => (
-              <ListItem
-                key={folder.id}
-                data-testid={`folder-item-${folder.name}`}
-                disablePadding
-                secondaryAction={
-                  <Box>
-                    <IconButton
-                      edge="end"
-                      data-testid={`rename-folder-${folder.name}`}
-                      onClick={() => onRenameFolder(folder)}
-                      aria-label="rename-folder"
-                      size="small"
-                    >
-                      <RenameFolderIcon />
-                    </IconButton>
-                    <IconButton
-                      edge="end"
-                      data-testid={`delete-folder-${folder.name}`}
-                      onClick={() => onDeleteFolder(folder)}
-                      aria-label="delete-folder"
-                      size="small"
-                    >
-                      <ClearIcon />
-                    </IconButton>
-                  </Box>
-                }
-              >
-                <ListItemButton
-                  data-testid={`folder-btn-${folder.name}`}
-                  selected={
-                    currentView === selectedView.FOLDERS &&
-                    selectedFolderId === folder.id
-                  }
-                  sx={{ paddingRight: 11, minWidth: 0 }}
-                  onClick={() => {
-                    onViewChange(selectedView.FOLDERS);
-                    onFolderSelect(folder.id);
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 40 }}>
-                    <FolderIcon sx={{ color: folder.color ?? yellow[500] }} />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={folder.name}
-                    sx={{ minWidth: 0 }}
-                    slotProps={{
-                      primary: {
-                        noWrap: true,
-                        sx: {
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        },
-                      },
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            ))
+            <LocalIcon fontSize="small" />
           )}
-        </List>
-      </Grid>
-      <Grid
-        size="auto"
-        style={{
-          alignItems: "center",
-          display: "flex",
-          flexDirection: "column",
-        }}
-        sx={{
-          marginBottom: 1,
-          padding: 2,
-        }}
-      >
-        {cloudConnected && signedInEmail && (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-              marginBottom: 1,
-            }}
+        </Avatar>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {cloudConnected ? (
+            <Typography variant="body2" noWrap title={signedInEmail ?? ""}>
+              {signedInEmail ?? "Signed in"}
+            </Typography>
+          ) : (
+            <Box data-testid="local-only-hint">
+              <Typography variant="body2">Local only</Typography>
+              <Typography
+                variant="caption"
+                component="div"
+                sx={{ color: "text.secondary" }}
+              >
+                Stored in this browser
+              </Typography>
+            </Box>
+          )}
+        </Box>
+        <Tooltip title="Settings">
+          <IconButton
+            data-testid="settings-btn"
+            aria-label="Settings"
+            onClick={onOpenSettings}
           >
-            Signed as: {signedInEmail}
-          </Typography>
-        )}
-        {!cloudConnected && (
-          <Typography
-            data-testid="local-only-hint"
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-              marginBottom: 1,
-            }}
-          >
-            Notes are stored in this browser only.
-          </Typography>
-        )}
-        <Button
-          data-testid="settings-btn"
-          fullWidth
-          color="inherit"
-          startIcon={<SettingsIcon />}
-          onClick={onOpenSettings}
-          sx={{ marginBottom: 1 }}
-        >
-          Settings
-        </Button>
+            <SettingsIcon />
+          </IconButton>
+        </Tooltip>
+      </Stack>
+      <Box sx={{ px: 2, pb: 1.5 }}>
         <Button
           data-testid="cloud-auth-btn"
           fullWidth
@@ -330,6 +163,7 @@ const Sidebar = ({
               void onCloudSignIn();
             }
           }}
+          sx={{ textTransform: "none" }}
         >
           {!cloudEnabled
             ? "Cloud disabled"
@@ -337,8 +171,8 @@ const Sidebar = ({
               ? "Sign out from Google"
               : "Sign in with Google"}
         </Button>
-      </Grid>
-    </Grid>
+      </Box>
+    </Stack>
   );
 };
 

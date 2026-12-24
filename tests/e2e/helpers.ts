@@ -79,24 +79,28 @@ export function makeFolder(overrides: Partial<SeedFolder> = {}): SeedFolder {
   };
 }
 
-export async function navigateToView(page: Page, view: string) {
-  const sidebarBtn = page.locator(testId(`nav-${view}`));
-  const bottomNavBtn = page.locator(
-    `[data-testid="bottom-nav"] button >> text="${view.charAt(0).toUpperCase() + view.slice(1)}"`,
-  );
-
-  if (await sidebarBtn.isVisible().catch(() => false)) {
-    await sidebarBtn.click();
-  } else if (await bottomNavBtn.isVisible().catch(() => false)) {
-    await bottomNavBtn.click();
-  }
-}
-
+// Tablets show a rail; the full sidebar is in a drawer that closes on any pick.
 export async function openDrawerIfNeeded(page: Page) {
-  await page.locator(testId("nav-notes")).first().waitFor({ state: "visible" });
+  const rail = page.locator(testId("sidebar-rail"));
+  const nav = page.locator(testId("nav-notes")).first();
+  await rail.or(nav).first().waitFor({ state: "visible" });
+  if (!(await rail.isVisible())) return;
+
+  const drawer = page.locator(testId("sidebar-drawer"));
+  if (await drawer.isVisible()) {
+    // It may still be sliding out after the last pick.
+    const closed = await drawer
+      .waitFor({ state: "hidden", timeout: 1000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!closed) return;
+  }
+  await page.locator(testId("rail-expand")).click();
+  await nav.waitFor({ state: "visible" });
 }
 
 export async function clickNav(page: Page, view: string) {
+  await openDrawerIfNeeded(page);
   await page
     .locator(testId(`nav-${view}`))
     .first()

@@ -41,10 +41,19 @@ export function withRestored(note: Note): Note {
   return restored;
 }
 
+// Reverts a trash that just happened. Unlike withRestored it keeps the note
+// hidden if it was hidden before.
+export function withUntrashed(note: Note): Note {
+  const { trashedAt: _trashedAt, ...rest } = note;
+  return { ...rest, isTrash: false };
+}
+
 export function withFolderMoved(note: Note, folderId: string | null): Note {
   if (!folderId) {
+    // A hidden note is only listed inside its folder, so leaving the folder
+    // has to show it again.
     const { folderId: _existing, ...rest } = note;
-    return rest;
+    return { ...rest, isHidden: false };
   }
   return { ...note, folderId };
 }

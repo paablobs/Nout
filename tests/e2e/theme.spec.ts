@@ -1,22 +1,38 @@
 import { test, expect, type Page } from "@playwright/test";
-import { testId, clearLocalStorage } from "./helpers";
+import { testId, clearLocalStorage, openDrawerIfNeeded } from "./helpers";
 
-const DEFAULT_ACTION_RGB = "rgb(46, 68, 46)";
+// MUI's dark primary, used until an accent is picked.
+const DEFAULT_ACTION_RGB = "rgb(144, 202, 249)";
 const PHONE_MAX_WIDTH = 767;
+const TABLET_MAX_WIDTH = 1023;
 
 const isPhone = (page: Page) =>
   (page.viewportSize()?.width ?? Infinity) <= PHONE_MAX_WIDTH;
 
-// The filled secondary action: sidebar button on desktop, FAB on phone.
+const isTablet = (page: Page) =>
+  !isPhone(page) && (page.viewportSize()?.width ?? 0) <= TABLET_MAX_WIDTH;
+
+// The new note action: sidebar button on desktop, rail on tablet, FAB on phone.
 const actionButton = (page: Page) =>
-  page.locator(testId(isPhone(page) ? "fab-new-note" : "new-note-btn"));
+  page.locator(
+    testId(
+      isPhone(page)
+        ? "fab-new-note"
+        : isTablet(page)
+          ? "rail-new-note"
+          : "new-note-btn",
+    ),
+  );
+
+const notesNav = (page: Page) =>
+  page.locator(testId(isTablet(page) ? "rail-nav-notes" : "nav-notes"));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await clearLocalStorage(page);
 });
 
-test("default accent keeps the original green action button", async ({
+test("default accent uses the default blue on the new note button", async ({
   page,
 }) => {
   await page.reload();
@@ -42,9 +58,9 @@ test("a stored accent recolors the app and survives reload", async ({
   });
   await page.reload();
 
-  // The selected nav item is tinted on the desktop sidebar and colored on the
+  // The selected nav item is tinted on the sidebar and rail, and colored on the
   // phone bottom nav; both derive from the primary color.
-  const nav = page.locator(testId("nav-notes"));
+  const nav = notesNav(page);
   const expectAccent = async () => {
     if (isPhone(page)) {
       await expect(nav).toHaveCSS("color", "rgb(255, 136, 0)");
@@ -79,7 +95,9 @@ async function openSettings(page: Page) {
     await page.locator('[aria-label="Account"]').click();
     await page.locator(testId("account-settings")).click();
   } else {
-    await page.locator(testId("settings-btn")).click();
+    await page
+      .locator(testId(isTablet(page) ? "rail-settings" : "settings-btn"))
+      .click();
   }
   await expect(page.locator(testId("settings-dialog"))).toBeVisible();
 }
@@ -129,7 +147,7 @@ test.describe("settings dialog", () => {
       "background-color",
       DEFAULT_ACTION_RGB,
     );
-    await expect(page.locator(testId("nav-notes"))).toHaveCSS(
+    await expect(notesNav(page)).toHaveCSS(
       isPhone(page) ? "color" : "background-color",
       isPhone(page) ? "rgb(255, 136, 0)" : /rgba\(255, 136, 0, /,
     );
@@ -142,7 +160,7 @@ test.describe("settings dialog", () => {
     await page.locator(testId("accent-custom-input")).fill("#000000");
     await page.locator(testId("settings-close")).click();
 
-    await expect(page.locator(testId("nav-notes"))).not.toHaveCSS(
+    await expect(notesNav(page)).not.toHaveCSS(
       isPhone(page) ? "color" : "background-color",
       /rgba?\(0, 0, 0[,)]/,
     );
@@ -180,6 +198,7 @@ test("the Google sign-in button keeps its color by default and follows the accen
   test.skip(isPhone(page), "sidebar is desktop-only");
 
   await page.reload();
+  await openDrawerIfNeeded(page);
   await expect(signIn).toBeEnabled();
   await expect(signIn).toHaveCSS("color", "rgb(41, 182, 246)");
 
@@ -187,6 +206,7 @@ test("the Google sign-in button keeps its color by default and follows the accen
     localStorage.setItem("themeAccent", JSON.stringify("#ff8800"));
   });
   await page.reload();
+  await openDrawerIfNeeded(page);
   await expect(signIn).toBeEnabled();
   await expect(signIn).toHaveCSS("color", "rgb(255, 136, 0)");
 });

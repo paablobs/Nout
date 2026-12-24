@@ -197,3 +197,48 @@ describe("NoteMutationQueue", () => {
     expect(writes).toEqual([note({ text: "before unmount", updatedAt: 2 })]);
   });
 });
+
+describe("NoteMutationQueue save status", () => {
+  const sample = {
+    id: "a",
+    text: "",
+    isFav: false,
+    isTrash: false,
+    isHidden: false,
+    createdAt: 0,
+    updatedAt: 0,
+  };
+
+  it("is saving while a write is outstanding and saved afterwards", async () => {
+    const queue = new NoteMutationQueue(() => Promise.resolve(), {
+      debounceMs: 1000,
+      onError: () => {},
+    });
+    const seen: string[] = [];
+    queue.subscribe(() => seen.push(queue.getStatus()));
+
+    queue.schedule(sample);
+    expect(queue.getStatus()).toBe("saving");
+    await queue.flushAndWait();
+
+    expect(queue.getStatus()).toBe("saved");
+    expect(seen.at(-1)).toBe("saved");
+  });
+
+  it("reports an error until a later write of that note succeeds", async () => {
+    let fail = true;
+    const queue = new NoteMutationQueue(
+      () => (fail ? Promise.reject(new Error("no")) : Promise.resolve()),
+      { debounceMs: 0, onError: () => {} },
+    );
+
+    queue.enqueue(sample);
+    await queue.flushAndWait();
+    expect(queue.getStatus()).toBe("error");
+
+    fail = false;
+    queue.enqueue(sample);
+    await queue.flushAndWait();
+    expect(queue.getStatus()).toBe("saved");
+  });
+});

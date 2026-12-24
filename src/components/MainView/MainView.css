@@ -37,11 +37,7 @@
 .mainView__rightPanel {
   min-height: 0;
   overflow: hidden;
-}
-
-.mainView__rightPanel > div {
-  height: 100%;
-  overflow: auto;
+  background: rgba(255, 255, 255, 0.01);
 }
 
 @media (max-width: 767px) {

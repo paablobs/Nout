@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Chip,
+  Drawer,
   Grid,
   IconButton,
   Menu,
@@ -24,6 +25,7 @@ import {
   sortByTrashedAtDesc,
   sortByUpdatedAtDesc,
 } from "../../utils/noteQuery";
+import { countNotes } from "../../utils/noteCounts";
 import { useSession } from "../../contexts/SessionContext";
 import DeleteAccountDialog from "./DeleteAccountDialog/DeleteAccountDialog";
 import CreateFolderDialog from "./CreateFolderDialog/CreateFolderDialog";
@@ -34,11 +36,14 @@ import SignOutDialog from "./SignOutDialog/SignOutDialog";
 import SettingsDialog from "./SettingsDialog/SettingsDialog";
 import SearchNotesField from "./SearchNotesField/SearchNotesField";
 import Sidebar from "./Sidebar/Sidebar";
+import SidebarRail from "./Sidebar/SidebarRail";
+import type { SidebarProps } from "./Sidebar/Sidebar.types";
 import FolderView from "./FolderView/FolderView";
 import FolderList from "./FolderList/FolderList";
 import { NoteEditorPanel } from "./NoteEditorPanel/NoteEditorPanel";
 import BottomNav from "./BottomNav/BottomNav";
 import FabNewNote from "./FabNewNote/FabNewNote";
+import UndoSnackbar from "./UndoSnackbar/UndoSnackbar";
 import { useScratchpad } from "./hooks/useScratchpad";
 import { useViewState, type ViewState } from "./hooks/useViewState";
 import { useDialogs } from "./hooks/useDialogs";
@@ -136,7 +141,16 @@ interface MainViewProps {
 const MainView = ({ accent, onAccentChange }: MainViewProps) => {
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down("sm"));
+  // Below the desktop breakpoint the sidebar shrinks to a rail, so the editor
+  // keeps a usable width. The full sidebar opens as a drawer.
+  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md"), {
+    noSsr: true,
+  });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const listWidth = isTablet ? 300 : 360;
   const [searchQuery, setSearchQuery] = useState("");
+  // Keyed per trash action, so trashing again restarts the undo timer.
+  const [lastTrashedId, setLastTrashedId] = useState<string | null>(null);
   const { state: viewState, dispatch: viewDispatch } = useViewState();
   const { state: dialogState, dispatch: dialogDispatch } = useDialogs();
   const { currentView, selectedFolderId, selectedNoteId } = viewState;
@@ -165,6 +179,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     loading,
     notes,
     folders,
+    saveStatus,
     addNote,
     addFolder,
     renameFolder,
@@ -173,6 +188,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     moveNoteToFolder,
     deleteNotes,
     restoreNote,
+    undoTrash,
     updateNoteText,
     hideNote,
   } = useNotes();
@@ -409,6 +425,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
   const handleEditorTrash = () => {
     if (effectiveSelectedNoteId) {
       deleteNotes([effectiveSelectedNoteId]);
+      setLastTrashedId(effectiveSelectedNoteId);
       viewDispatch({ type: "noteSelect", noteId: null });
       if (isPhone) {
         history.back();
@@ -418,6 +435,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
 
   const handleTrashNote = (id: string) => {
     deleteNotes([id]);
+    setLastTrashedId(id);
     viewDispatch({ type: "noteSelect", noteId: null });
   };
 
@@ -519,6 +537,50 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     dialogDispatch({ type: "closeRenameFolder" });
   };
 
+  const sidebarProps: SidebarProps = {
+    currentView,
+    selectedFolderId: validSelectedFolderId,
+    folders,
+    counts: countNotes(notes, folders),
+    loading: loading || sessionLoading || scratchpad.loading,
+    cloudEnabled: firebaseEnabled,
+    cloudConnected: Boolean(user),
+    signedInEmail: user?.email ?? null,
+    offline: Boolean(user) && offline,
+    onCloudSignIn: signIn,
+    onCloudSignOut: () => dialogDispatch({ type: "openSignOut" }),
+    onOpenSettings: () => dialogDispatch({ type: "openSettings" }),
+    onViewChange: handleViewChange,
+    onFolderSelect: handleFolderSelect,
+    onAddFolder: () => dialogDispatch({ type: "openCreateFolder" }),
+    onDeleteFolder: (folder) =>
+      dialogDispatch({ type: "openDeleteFolder", folder }),
+    onRenameFolder: (folder) =>
+      dialogDispatch({ type: "openRenameFolder", folder }),
+    onNewNote: handleNewNote,
+  };
+
+  const closingDrawer = (props: SidebarProps): SidebarProps => {
+    const close =
+      <Args extends unknown[], Result>(action: (...args: Args) => Result) =>
+      (...args: Args): Result => {
+        setDrawerOpen(false);
+        return action(...args);
+      };
+    return {
+      ...props,
+      onCloudSignIn: close(props.onCloudSignIn),
+      onCloudSignOut: close(props.onCloudSignOut),
+      onOpenSettings: close(props.onOpenSettings),
+      onViewChange: close(props.onViewChange),
+      onFolderSelect: close(props.onFolderSelect),
+      onAddFolder: close(props.onAddFolder),
+      onDeleteFolder: close(props.onDeleteFolder),
+      onRenameFolder: close(props.onRenameFolder),
+      onNewNote: close(props.onNewNote),
+    };
+  };
+
   return (
     <div className="mainView">
       {isPhone && !showEditorOnPhone && (
@@ -585,37 +647,35 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
       <Grid
         container
         spacing={0}
-        sx={{ gap: 3 }}
+        sx={{ gap: isPhone ? 0 : 1.5, flexWrap: "nowrap" }}
         className="mainView__gridContainer"
       >
         {!isPhone && (
-          <Grid sx={{ width: 300 }}>
-            <div className="mainView__leftPanel">
-              <Sidebar
-                currentView={currentView}
-                selectedFolderId={validSelectedFolderId}
-                folders={folders}
-                loading={loading || sessionLoading || scratchpad.loading}
-                cloudEnabled={firebaseEnabled}
-                cloudConnected={Boolean(user)}
-                signedInEmail={user?.email ?? null}
-                offline={Boolean(user) && offline}
-                onCloudSignIn={signIn}
-                onCloudSignOut={() => dialogDispatch({ type: "openSignOut" })}
-                onOpenSettings={() => dialogDispatch({ type: "openSettings" })}
-                onViewChange={handleViewChange}
-                onFolderSelect={handleFolderSelect}
-                onAddFolder={() => dialogDispatch({ type: "openCreateFolder" })}
-                onDeleteFolder={(folder) =>
-                  dialogDispatch({ type: "openDeleteFolder", folder })
-                }
-                onRenameFolder={(folder) =>
-                  dialogDispatch({ type: "openRenameFolder", folder })
-                }
-                onNewNote={handleNewNote}
+          <Grid sx={{ width: isTablet ? 72 : 264, height: "100%" }}>
+            {isTablet ? (
+              <SidebarRail
+                {...sidebarProps}
+                onExpand={() => setDrawerOpen(true)}
               />
-            </div>
+            ) : (
+              <Sidebar {...sidebarProps} />
+            )}
           </Grid>
+        )}
+        {isTablet && (
+          <Drawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            slotProps={{
+              paper: {
+                "data-testid": "sidebar-drawer",
+                sx: { width: 280 },
+              } as object,
+            }}
+          >
+            {/* Any pick closes the drawer before acting. */}
+            <Sidebar {...closingDrawer(sidebarProps)} />
+          </Drawer>
         )}
         {showList && (
           <Grid
@@ -624,9 +684,12 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
               gap: 1,
               padding: 1,
               paddingX: isPhone ? 1 : 0,
-              maxWidth: isPhone ? "100%" : 400,
+              // Room to scroll the last card clear of the new note button.
+              paddingBottom: isPhone ? "88px" : 1,
+              width: isPhone ? undefined : listWidth,
+              maxWidth: isPhone ? "100%" : listWidth,
               minWidth: 0,
-              flex: isPhone ? "1 1 100%" : undefined,
+              flex: isPhone ? "1 1 100%" : "0 0 auto",
             }}
           >
             {showFolderList ? (
@@ -687,6 +750,24 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
             isPhone={isPhone}
             onBack={handleEditorBack}
             editorTitle={editorTitle}
+            saveStatus={
+              currentView !== selectedView.SCRATCHPAD
+                ? saveStatus
+                : user
+                  ? undefined
+                  : "saved"
+            }
+            offline={Boolean(user) && offline}
+            onFav={
+              effectiveSelectedNoteId
+                ? () => addFavorite(effectiveSelectedNoteId)
+                : undefined
+            }
+            onRestore={
+              effectiveSelectedNoteId
+                ? () => restoreNote(effectiveSelectedNoteId)
+                : undefined
+            }
             onTrash={
               currentView !== selectedView.TRASH && effectiveSelectedNoteId
                 ? handleEditorTrash
@@ -702,6 +783,16 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         !showEditorOnPhone &&
         currentView !== selectedView.TRASH &&
         !isFoldersRoot && <FabNewNote onClick={handleNewNote} visible={true} />}
+      <UndoSnackbar
+        key={lastTrashedId}
+        open={Boolean(lastTrashedId)}
+        isPhone={isPhone}
+        onClose={() => setLastTrashedId(null)}
+        onUndo={() => {
+          if (lastTrashedId) undoTrash(lastTrashedId);
+          setLastTrashedId(null);
+        }}
+      />
       <CreateFolderDialog
         isOpen={openCreateFolder}
         fullScreen={isPhone}

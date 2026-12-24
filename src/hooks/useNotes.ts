@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { useSession } from "../contexts/SessionContext";
 import { useReportError } from "../contexts/ErrorContext";
@@ -32,6 +38,7 @@ import {
   withFolderMoved,
   withRestored,
   withTrashed,
+  withUntrashed,
   withToggledFavorite,
   withToggledHidden,
   withUpdatedText,
@@ -84,6 +91,10 @@ const useNotes = () => {
         },
       }),
     [repos, reportError],
+  );
+  const saveStatus = useSyncExternalStore(
+    noteQueue.subscribe,
+    noteQueue.getStatus,
   );
   const noteQueueRef = useRef(noteQueue);
   noteQueueRef.current = noteQueue;
@@ -601,6 +612,13 @@ const useNotes = () => {
     }
   };
 
+  const undoTrash = (id: string) => {
+    const note = getNoteForMutation(id);
+    if (note && note.isTrash) {
+      persistNote(withUntrashed(note));
+    }
+  };
+
   const getNoteById = (id: string) => {
     return notes[id] || null;
   };
@@ -623,6 +641,7 @@ const useNotes = () => {
     loading: sessionLoading || (Boolean(user) && cloudLoading),
     notes,
     folders,
+    saveStatus,
     addNote,
     addFolder,
     renameFolder,
@@ -631,6 +650,7 @@ const useNotes = () => {
     moveNoteToFolder,
     deleteNotes,
     restoreNote,
+    undoTrash,
     getNoteById,
     updateNoteText,
     hideNote,

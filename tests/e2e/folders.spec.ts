@@ -42,6 +42,7 @@ test("cancel folder creation does not create folder", async ({
 
   await page.getByLabel("Folder Name").fill("Canceled Folder");
   await page.locator(testId("create-folder-cancel")).click();
+  await openDrawerIfNeeded(page);
 
   await expect(
     page.locator(testId("folder-btn-Canceled Folder")),
@@ -60,11 +61,13 @@ test("delete a folder via dialog", async ({ page, isMobile }) => {
     await page.locator(testId("folder-delete-option")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-To Delete")).click();
     await page.locator(testId("delete-folder-To Delete")).click();
   }
 
   await expect(page.locator(testId("delete-folder-dialog"))).toBeVisible();
   await page.locator(testId("delete-folder-confirm")).click();
+  if (!isMobile) await openDrawerIfNeeded(page);
 
   if (isMobile) {
     await expect(
@@ -92,9 +95,11 @@ test("cancel folder deletion does not delete folder", async ({
     await page.locator(testId("folder-delete-option")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-Keep me")).click();
     await page.locator(testId("delete-folder-Keep me")).click();
   }
   await page.locator(testId("delete-folder-cancel")).click();
+  if (!isMobile) await openDrawerIfNeeded(page);
 
   if (isMobile) {
     await expect(
@@ -113,14 +118,8 @@ test("move a note to a folder", async ({ page, isMobile }) => {
   });
   await page.goto("/");
 
-  if (isMobile) {
-    await page.locator(testId(`three-dot-btn-${noteId}`)).click();
-    await page.locator(testId(`move-folder-menu-${noteId}`)).click();
-    await page.locator(testId("move-to-folder-Target Folder")).click();
-  } else {
-    await page.locator(testId(`move-folder-btn-${noteId}`)).click();
-    await page.locator(testId("move-to-folder-Target Folder")).click();
-  }
+  await page.locator(testId(`three-dot-btn-${noteId}`)).click();
+  await page.locator(testId("move-to-folder-Target Folder")).click();
 
   if (isMobile) {
     await page.locator(testId("nav-folders")).click();
@@ -154,6 +153,7 @@ test("deleting a folder trashes its notes", async ({ page, isMobile }) => {
     await page.locator(testId("folder-delete-option")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-Folder to Delete")).click();
     await page.locator(testId("delete-folder-Folder to Delete")).click();
   }
 
@@ -179,6 +179,7 @@ test("rename a folder via dialog", async ({ page, isMobile }) => {
     await page.locator(testId("folder-rename-option")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-Old Name")).click();
     await page.locator(testId("rename-folder-Old Name")).click();
   }
 
@@ -191,6 +192,7 @@ test("rename a folder via dialog", async ({ page, isMobile }) => {
   await page.locator(testId("rename-folder-submit")).click();
 
   await expect(page.locator(testId("rename-folder-dialog"))).not.toBeVisible();
+  if (!isMobile) await openDrawerIfNeeded(page);
 
   if (isMobile) {
     await expect(
@@ -228,6 +230,7 @@ test("renaming a folder updates the label on its note cards", async ({
     await page.locator(testId("nav-notes")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-Old Name")).click();
     await page.locator(testId("rename-folder-Old Name")).click();
     await page.locator(testId("folder-rename-input")).fill("New Name");
     await page.locator(testId("rename-folder-submit")).click();
@@ -255,10 +258,12 @@ test("cancel folder rename keeps the original name", async ({
     await page.locator(testId("folder-rename-option")).click();
   } else {
     await openDrawerIfNeeded(page);
+    await page.locator(testId("folder-menu-Keep me")).click();
     await page.locator(testId("rename-folder-Keep me")).click();
   }
   await page.locator(testId("folder-rename-input")).fill("Changed");
   await page.locator(testId("rename-folder-cancel")).click();
+  if (!isMobile) await openDrawerIfNeeded(page);
 
   if (isMobile) {
     await expect(

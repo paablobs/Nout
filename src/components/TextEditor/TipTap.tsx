@@ -8,18 +8,25 @@ import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 
 import { ColorHighlighter } from "./ColorHighlighter/ColorHighlighter";
 import { SmilieReplacer } from "./SmilieReplacer/SmilieReplacer";
+import EditorToolbar from "./EditorToolbar";
 import "./TipTap.css";
 
 interface TiptapProps {
   content: string;
   onChange?: (content: string) => void;
   editable?: boolean;
+  toolbar?: "top" | "bottom";
 }
 
 // create a lowlight instance
 const lowlight = createLowlight(all);
 
-const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
+const Tiptap = ({
+  content,
+  onChange,
+  editable = true,
+  toolbar,
+}: TiptapProps) => {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -58,7 +65,12 @@ const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
     let cancelled = false;
     queueMicrotask(() => {
       if (!cancelled) {
-        editor.commands.setContent(content, { emitUpdate: false });
+        // A remote change is not something to undo locally.
+        editor
+          .chain()
+          .setMeta("addToHistory", false)
+          .setContent(content, { emitUpdate: false })
+          .run();
       }
     });
     return () => {
@@ -70,9 +82,16 @@ const Tiptap = ({ content, onChange, editable = true }: TiptapProps) => {
 
   return (
     <EditorContext.Provider value={providerValue}>
-      <div data-testid="tiptap-editor">
-        <EditorContent editor={editor} />
-        <div className="editor__keyboard-spacer" />
+      <div data-testid="tiptap-editor" className="editorShell">
+        {editor && editable && toolbar === "top" && (
+          <EditorToolbar editor={editor} />
+        )}
+        <div className="editorShell__scroll">
+          <EditorContent editor={editor} className="editorShell__content" />
+        </div>
+        {editor && editable && toolbar === "bottom" && (
+          <EditorToolbar editor={editor} bottom />
+        )}
       </div>
     </EditorContext.Provider>
   );

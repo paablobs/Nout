@@ -63,6 +63,7 @@ test("move a note to trash", async ({ page }) => {
     notes: { [noteId]: makeNote({ id: noteId, text: "Trash me" }) },
   });
   await page.goto("/");
+  await page.locator(testId(`three-dot-btn-${noteId}`)).click();
   await page.locator(testId(`trash-btn-${noteId}`)).click();
   await expect(page.locator(testId(`note-card-${noteId}`))).not.toBeVisible();
   await clickNav(page, "trash");

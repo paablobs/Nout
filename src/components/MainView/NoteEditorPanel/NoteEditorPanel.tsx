@@ -1,16 +1,29 @@
 import {
-  AppBar,
+  Alert,
   Box,
+  Button,
   IconButton,
   Skeleton,
   Toolbar,
+  Tooltip,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
+import { yellow } from "@mui/material/colors";
+import {
+  ArrowBack as ArrowBackIcon,
+  DeleteOutlined as DeleteOutlineIcon,
+  Star as StarIcon,
+  StarBorder as StarredIcon,
+} from "@mui/icons-material";
+
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
+import { formatRelativeTime } from "../../../utils/formatRelativeTime";
+import { TRASH_RETENTION_DAYS } from "../../../utils/noteLifecycle";
+import type { SaveStatus } from "../../../utils/noteMutationQueue";
 import type { Note } from "../../../hooks/useNotes";
+import { useKeyboardInset } from "../hooks/useKeyboardInset";
 import Tiptap from "../../TextEditor/TipTap";
+import SaveStatusLine from "./SaveStatusLine";
 
 interface NoteEditorPanelProps {
   loading: boolean;
@@ -22,7 +35,12 @@ interface NoteEditorPanelProps {
   isPhone: boolean;
   onBack: () => void;
   editorTitle: string;
+  // Omitted when the save state is not known (the synced scratchpad).
+  saveStatus?: SaveStatus;
+  offline: boolean;
   onTrash?: () => void;
+  onFav?: () => void;
+  onRestore?: () => void;
 }
 
 export const NoteEditorPanel = ({
@@ -35,71 +53,117 @@ export const NoteEditorPanel = ({
   isPhone,
   onBack,
   editorTitle,
+  saveStatus,
+  offline,
   onTrash,
+  onFav,
+  onRestore,
 }: NoteEditorPanelProps) => {
+  const keyboardInset = useKeyboardInset();
+  const isTrash = currentView === selectedView.TRASH;
   const content =
     currentView === selectedView.SCRATCHPAD
       ? scratchpadValue
-      : selectedNote
-        ? selectedNote.text
-        : "";
+      : (selectedNote?.text ?? "");
+  const edited = selectedNote ? formatRelativeTime(selectedNote.updatedAt) : "";
+  const favLabel = selectedNote?.isFav
+    ? "Remove from favorites"
+    : "Add to favorites";
 
-  if (isPhone) {
-    return (
-      <Box
-        className="mainView__rightPanel"
+  return (
+    <Box
+      className="mainView__rightPanel"
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        width: isPhone ? "100%" : undefined,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        boxSizing: "border-box",
+        paddingBottom: isPhone ? `${keyboardInset}px` : 0,
+      }}
+    >
+      <Toolbar
+        variant="dense"
         sx={{
-          display: "flex",
-          flexDirection: "column",
-          height: "100%",
-          flex: 1,
-          minWidth: 0,
-          width: "100%",
+          gap: 1,
+          flexShrink: 0,
+          borderBottom: 1,
+          borderColor: "divider",
+          px: { xs: 1 },
+          py: 0.5,
         }}
       >
-        <AppBar position="static" color="default" elevation={1}>
-          <Toolbar variant="dense">
-            <IconButton edge="start" onClick={onBack} aria-label="Back">
-              <ArrowBackIcon />
-            </IconButton>
-            <Typography variant="subtitle1" sx={{ flex: 1, marginLeft: 1 }}>
-              {editorTitle}
-            </Typography>
-            {currentView !== selectedView.TRASH && onTrash && (
-              <IconButton edge="end" onClick={onTrash} aria-label="Delete note">
-                <DeleteOutlineIcon />
-              </IconButton>
-            )}
-          </Toolbar>
-        </AppBar>
-        <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          {loading ? (
-            <Skeleton variant="rectangular" width="100%" height="100%" />
-          ) : (
-            <Tiptap
-              content={content}
-              onChange={onChange}
-              editable={currentView !== selectedView.TRASH}
-              key={effectiveSelectedNoteId || selectedView.SCRATCHPAD}
+        {isPhone && (
+          <IconButton edge="start" onClick={onBack} aria-label="Back">
+            <ArrowBackIcon />
+          </IconButton>
+        )}
+        <Box sx={{ flex: 1, minWidth: 0, pl: isPhone ? 0 : 1 }}>
+          <Typography variant="subtitle2" component="div" noWrap>
+            {editorTitle}
+          </Typography>
+          {!isTrash && !loading && saveStatus && (
+            <SaveStatusLine
+              status={saveStatus}
+              offline={offline}
+              detail={edited ? `edited ${edited}` : undefined}
             />
           )}
         </Box>
-      </Box>
-    );
-  }
-
-  return (
-    <Box className="mainView__rightPanel" sx={{ flex: 1, minWidth: 0 }}>
-      {loading ? (
-        <Skeleton variant="rectangular" width="100%" height="100%" />
-      ) : (
-        <Tiptap
-          content={content}
-          onChange={onChange}
-          editable={currentView !== selectedView.TRASH}
-          key={effectiveSelectedNoteId || selectedView.SCRATCHPAD}
-        />
+        {!isTrash && selectedNote && onFav && (
+          <Tooltip title={favLabel}>
+            <IconButton
+              data-testid="editor-fav-btn"
+              aria-label={favLabel}
+              onClick={onFav}
+            >
+              {selectedNote.isFav ? (
+                <StarIcon sx={{ color: yellow[700] }} />
+              ) : (
+                <StarredIcon />
+              )}
+            </IconButton>
+          </Tooltip>
+        )}
+        {!isTrash && onTrash && (
+          <Tooltip title="Move to trash">
+            <IconButton edge="end" onClick={onTrash} aria-label="Delete note">
+              <DeleteOutlineIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Toolbar>
+      {isTrash && selectedNote && (
+        <Alert
+          data-testid="trash-alert"
+          severity="warning"
+          variant="outlined"
+          sx={{ m: 1.5, alignItems: "center", flexShrink: 0 }}
+          action={
+            <Button color="inherit" size="small" onClick={onRestore}>
+              Restore
+            </Button>
+          }
+        >
+          Read only. Notes are deleted for good {TRASH_RETENTION_DAYS} days
+          after being trashed.
+        </Alert>
       )}
+      <Box sx={{ flex: 1, minHeight: 0 }}>
+        {loading ? (
+          <Skeleton variant="rectangular" width="100%" height="100%" />
+        ) : (
+          <Tiptap
+            content={content}
+            onChange={onChange}
+            editable={!isTrash}
+            toolbar={isPhone ? "bottom" : "top"}
+            key={effectiveSelectedNoteId || selectedView.SCRATCHPAD}
+          />
+        )}
+      </Box>
     </Box>
   );
 };

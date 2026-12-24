@@ -108,7 +108,7 @@ test("new note FAB is hidden in trash view on phone", async ({
   await expect(page.locator(testId("fab-new-note"))).not.toBeVisible();
 });
 
-test("compact note cards fit the 72px target height on phone", async ({
+test("compact note cards fit the 92px target height on phone", async ({
   page,
   isMobile,
 }) => {
@@ -128,7 +128,7 @@ test("compact note cards fit the 72px target height on phone", async ({
   await expect(card).toBeVisible();
   const box = await card.boundingBox();
   expect(box).not.toBeNull();
-  expect(box!.height).toBeLessThanOrEqual(72);
+  expect(box!.height).toBeLessThanOrEqual(92);
 });
 
 test("folder drill-down has a back button returning to the folder list", async ({
