@@ -4,8 +4,6 @@ import {
   Drawer,
   Grid,
   IconButton,
-  Menu,
-  MenuItem,
   Typography,
   useMediaQuery,
   useTheme,
@@ -25,7 +23,7 @@ import {
   sortByTrashedAtDesc,
   sortByUpdatedAtDesc,
 } from "../../utils/noteQuery";
-import { countNotes } from "../../utils/noteCounts";
+import { countNotes, summarizeFolders } from "../../utils/noteCounts";
 import { useSession } from "../../contexts/SessionContext";
 import DeleteAccountDialog from "./DeleteAccountDialog/DeleteAccountDialog";
 import CreateFolderDialog from "./CreateFolderDialog/CreateFolderDialog";
@@ -41,6 +39,7 @@ import type { SidebarProps } from "./Sidebar/Sidebar.types";
 import FolderView from "./FolderView/FolderView";
 import FolderList from "./FolderList/FolderList";
 import { NoteEditorPanel } from "./NoteEditorPanel/NoteEditorPanel";
+import AccountSheet from "./AccountSheet/AccountSheet";
 import BottomNav from "./BottomNav/BottomNav";
 import FabNewNote from "./FabNewNote/FabNewNote";
 import UndoSnackbar from "./UndoSnackbar/UndoSnackbar";
@@ -71,7 +70,10 @@ const phoneParentState = (viewState: ViewState): ViewState => {
   if (viewState.selectedNoteId) {
     return { ...viewState, selectedNoteId: null };
   }
-  if (viewState.currentView === selectedView.SCRATCHPAD) {
+  if (
+    viewState.currentView === selectedView.SCRATCHPAD ||
+    viewState.currentView === selectedView.TRASH
+  ) {
     return {
       currentView: selectedView.NOTES,
       selectedFolderId: null,
@@ -90,8 +92,16 @@ const phoneParentState = (viewState: ViewState): ViewState => {
 const needsPhoneParentEntry = (viewState: ViewState): boolean =>
   Boolean(viewState.selectedNoteId) ||
   viewState.currentView === selectedView.SCRATCHPAD ||
+  viewState.currentView === selectedView.TRASH ||
   (viewState.currentView === selectedView.FOLDERS &&
     Boolean(viewState.selectedFolderId));
+
+// Every screen above this one, outermost first, so each back lands on one.
+const phoneAncestors = (viewState: ViewState): ViewState[] => {
+  if (!needsPhoneParentEntry(viewState)) return [];
+  const parent = phoneParentState(viewState);
+  return [...phoneAncestors(parent), parent];
+};
 
 const isPhoneHistoryState = (state: unknown): state is PhoneHistoryState => {
   if (!state || typeof state !== "object") return false;
@@ -195,7 +205,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
 
   const scratchpad = useScratchpad();
   const offline = useOfflineStatus();
-  const [accountAnchor, setAccountAnchor] = useState<null | HTMLElement>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const viewStateRef = useRef(viewState);
   viewStateRef.current = viewState;
@@ -261,6 +271,9 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     !showEditorOnPhone &&
     currentView === selectedView.FOLDERS &&
     Boolean(validSelectedFolderId);
+  // Trash is opened from the account sheet and has no tab of its own.
+  const showTrashBack =
+    isPhone && !showEditorOnPhone && currentView === selectedView.TRASH;
   const isFoldersRoot =
     currentView === selectedView.FOLDERS && !validSelectedFolderId;
 
@@ -293,6 +306,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
 
   useEffect(() => {
     const handlePop = (event: PopStateEvent) => {
+      setAccountOpen(false);
       if (isPhoneHistoryState(event.state)) {
         viewDispatch({
           type: "navigationRestore",
@@ -321,11 +335,11 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
           if (topIsNoteInSameList) {
             history.replaceState(phoneHistoryState(current), "");
           } else {
-            history.replaceState(
-              phoneHistoryState(phoneParentState(current)),
-              "",
-            );
-            history.pushState(phoneHistoryState(current), "");
+            const [root, ...rest] = [...phoneAncestors(current), current];
+            history.replaceState(phoneHistoryState(root), "");
+            for (const entry of rest) {
+              history.pushState(phoneHistoryState(entry), "");
+            }
           }
         } else {
           history.replaceState(phoneHistoryState(current), "");
@@ -501,7 +515,9 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         selectedFolderId: nextFolderId,
         selectedNoteId: null,
       });
-      if (view === selectedView.SCRATCHPAD && currentView !== view) {
+      const drillsIn =
+        view === selectedView.SCRATCHPAD || view === selectedView.TRASH;
+      if (drillsIn && currentView !== view) {
         history.pushState(state, "");
       } else {
         history.replaceState(state, "");
@@ -510,7 +526,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     setSearchQuery("");
   };
 
-  const handleFolderBack = () => {
+  const handleListBack = () => {
     history.back();
   };
 
@@ -537,11 +553,13 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     dialogDispatch({ type: "closeRenameFolder" });
   };
 
+  const counts = countNotes(notes, folders);
+
   const sidebarProps: SidebarProps = {
     currentView,
     selectedFolderId: validSelectedFolderId,
     folders,
-    counts: countNotes(notes, folders),
+    counts,
     loading: loading || sessionLoading || scratchpad.loading,
     cloudEnabled: firebaseEnabled,
     cloudConnected: Boolean(user),
@@ -585,63 +603,30 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     <div className="mainView">
       {isPhone && !showEditorOnPhone && (
         <div className="mainView__phoneToolbar" data-testid="phone-top-bar">
-          {showFolderBack && (
+          {(showFolderBack || showTrashBack) && (
             <IconButton
-              aria-label="Back to folders"
-              onClick={handleFolderBack}
+              aria-label={showTrashBack ? "Back" : "Back to folders"}
+              onClick={handleListBack}
               edge="start"
-              size="small"
               sx={{ mr: 0.5 }}
             >
               <ArrowBackIcon />
             </IconButton>
           )}
-          <Typography variant="subtitle1" sx={{ flex: 1, fontWeight: 600 }}>
+          <Typography
+            variant="h6"
+            component="h1"
+            noWrap
+            sx={{ flex: 1, fontWeight: 700 }}
+          >
             {viewTitle}
           </Typography>
           {Boolean(user) && offline && (
             <Chip label="Offline" size="small" color="warning" sx={{ mr: 1 }} />
           )}
-          <IconButton
-            aria-label="Account"
-            onClick={(e) => setAccountAnchor(e.currentTarget)}
-            size="small"
-          >
+          <IconButton aria-label="Account" onClick={() => setAccountOpen(true)}>
             <PersonIcon />
           </IconButton>
-          <Menu
-            anchorEl={accountAnchor}
-            open={Boolean(accountAnchor)}
-            onClose={() => setAccountAnchor(null)}
-          >
-            {user?.email && <MenuItem disabled>{user.email}</MenuItem>}
-            {!user && (
-              <MenuItem disabled>
-                Notes are stored in this browser only.
-              </MenuItem>
-            )}
-            <MenuItem
-              data-testid="account-settings"
-              onClick={() => {
-                setAccountAnchor(null);
-                dialogDispatch({ type: "openSettings" });
-              }}
-            >
-              Settings
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setAccountAnchor(null);
-                if (user) {
-                  dialogDispatch({ type: "openSignOut" });
-                } else {
-                  void signIn();
-                }
-              }}
-            >
-              {user ? "Sign out" : "Sign in with Google"}
-            </MenuItem>
-          </Menu>
         </div>
       )}
       <Grid
@@ -695,6 +680,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
             {showFolderList ? (
               <FolderList
                 folders={folders}
+                summaries={summarizeFolders(notes, folders)}
                 onFolderSelect={handleFolderSelect}
                 onAddFolder={() => dialogDispatch({ type: "openCreateFolder" })}
                 onRenameFolder={(folder) =>
@@ -776,17 +762,34 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
           />
         )}
       </Grid>
-      {isPhone && !showEditorOnPhone && (
+      {isPhone && !showEditorOnPhone && !showTrashBack && (
         <BottomNav currentView={currentView} onViewChange={handleViewChange} />
       )}
       {isPhone &&
         !showEditorOnPhone &&
         currentView !== selectedView.TRASH &&
         !isFoldersRoot && <FabNewNote onClick={handleNewNote} visible={true} />}
+      {isPhone && (
+        <AccountSheet
+          open={accountOpen}
+          signedIn={Boolean(user)}
+          email={user?.email ?? null}
+          offline={offline}
+          accent={accent}
+          trashCount={counts.trash}
+          onAccentChange={onAccentChange}
+          onClose={() => setAccountOpen(false)}
+          onSignIn={() => void signIn()}
+          onSignOut={() => dialogDispatch({ type: "openSignOut" })}
+          onOpenTrash={() => handleViewChange(selectedView.TRASH)}
+          onOpenSettings={() => dialogDispatch({ type: "openSettings" })}
+        />
+      )}
       <UndoSnackbar
         key={lastTrashedId}
         open={Boolean(lastTrashedId)}
         isPhone={isPhone}
+        aboveFab={showFolderList}
         onClose={() => setLastTrashedId(null)}
         onUndo={() => {
           if (lastTrashedId) undoTrash(lastTrashedId);

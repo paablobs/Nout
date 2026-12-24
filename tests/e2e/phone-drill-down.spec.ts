@@ -5,6 +5,7 @@ import {
   makeNote,
   makeFolder,
   seedLocalStorage,
+  clickNav,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -104,7 +105,7 @@ test("new note FAB is hidden in trash view on phone", async ({
     test.skip();
   }
 
-  await page.locator(testId("nav-trash")).click();
+  await clickNav(page, "trash");
   await expect(page.locator(testId("fab-new-note"))).not.toBeVisible();
 });
 

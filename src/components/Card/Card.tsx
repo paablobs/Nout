@@ -21,6 +21,7 @@ import { DEFAULT_CATEGORY } from "../../utils/constants";
 import { getNotePreview } from "../../utils/notePreview";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import NoteActionsMenu from "./NoteActionsMenu";
+import SwipeRow from "./SwipeRow";
 import type { CustomCardProps } from "./Card.types";
 
 // compact is the phone layout: a one line preview and always visible actions.
@@ -39,6 +40,7 @@ const CustomCard = ({
   folders = [],
   onMoveToFolder,
   folderId,
+  onOpenActions,
   onSelect,
   selected,
   compact,
@@ -55,7 +57,7 @@ const CustomCard = ({
     : { width: 34, height: 34 };
   const textInset = compact ? (isTrash ? 6 : 11) : 0;
 
-  return (
+  const card = (
     <Box
       data-testid={`note-card-${id}`}
       sx={{
@@ -184,7 +186,11 @@ const CustomCard = ({
                 data-testid={`three-dot-btn-${id}`}
                 aria-label="More actions"
                 sx={buttonSx}
-                onClick={(event) => setMenuAnchor(event.currentTarget)}
+                onClick={(event) =>
+                  onOpenActions
+                    ? onOpenActions(id)
+                    : setMenuAnchor(event.currentTarget)
+                }
               >
                 <MoreIcon fontSize="small" />
               </IconButton>
@@ -192,18 +198,31 @@ const CustomCard = ({
           </>
         )}
       </Stack>
-      <NoteActionsMenu
-        noteId={id}
-        anchorEl={menuAnchor}
-        folders={folders}
-        folderId={folderId}
-        isHidden={isHidden}
-        onClose={() => setMenuAnchor(null)}
-        onMove={(target) => onMoveToFolder?.(id, target)}
-        onHide={() => onHide?.(id)}
-        onTrash={() => onTrash?.(id)}
-      />
+      {!onOpenActions && (
+        <NoteActionsMenu
+          noteId={id}
+          anchorEl={menuAnchor}
+          folders={folders}
+          folderId={folderId}
+          isHidden={isHidden}
+          onClose={() => setMenuAnchor(null)}
+          onMove={(target) => onMoveToFolder?.(id, target)}
+          onHide={() => onHide?.(id)}
+          onTrash={() => onTrash?.(id)}
+        />
+      )}
     </Box>
+  );
+
+  if (!compact || isTrash) return card;
+  return (
+    <SwipeRow
+      isFav={isFav}
+      onFav={() => onFav?.(id)}
+      onTrash={() => onTrash?.(id)}
+    >
+      {card}
+    </SwipeRow>
   );
 };
 

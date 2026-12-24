@@ -18,5 +18,5 @@ Nout is a compact, offline-first note-taking web app. It combines a polished UI 
 - Trash with restore and automatic purge after 30 days
 - Works offline; optional cloud sync through Google sign-in keeps notes, folders, scratchpad and accent color in step across devices
 - Accent color themes: pick a preset or any custom color and the whole UI follows it
-- Responsive layout: sidebar on desktop, icon rail with a drawer on tablet, drill-down navigation with a bottom tab bar on phone
+- Responsive layout: sidebar on desktop, icon rail with a drawer on tablet, drill-down navigation with a bottom tab bar and swipe actions on phone
 - Dark theme

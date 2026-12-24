@@ -99,7 +99,25 @@ export async function openDrawerIfNeeded(page: Page) {
   await nav.waitFor({ state: "visible" });
 }
 
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+// On phone, trash is a screen opened from the account sheet, without tabs.
+async function clickPhoneNav(page: Page, view: string) {
+  const topBar = page.locator(testId("phone-top-bar"));
+  await topBar.waitFor({ state: "visible" });
+  if (view === "trash") {
+    await topBar.getByRole("button", { name: "Account" }).click();
+    await page.locator(testId("account-trash")).click();
+    return;
+  }
+  if (await page.getByRole("heading", { name: "Trash" }).isVisible()) {
+    await topBar.getByRole("button", { name: "Back" }).click();
+  }
+  await page.locator(testId(`nav-${view}`)).click();
+}
+
 export async function clickNav(page: Page, view: string) {
+  if (isPhone(page)) return clickPhoneNav(page, view);
   await openDrawerIfNeeded(page);
   await page
     .locator(testId(`nav-${view}`))

@@ -1,8 +1,12 @@
 import { Button, Snackbar } from "@mui/material";
 
+import { FAB_BOTTOM } from "../phoneLayout";
+
 interface UndoSnackbarProps {
   open: boolean;
   isPhone: boolean;
+  // The new folder button is too wide to share a row with.
+  aboveFab: boolean;
   onUndo: () => void;
   onClose: () => void;
 }
@@ -10,6 +14,7 @@ interface UndoSnackbarProps {
 const UndoSnackbar = ({
   open,
   isPhone,
+  aboveFab,
   onUndo,
   onClose,
 }: UndoSnackbarProps) => (
@@ -21,8 +26,14 @@ const UndoSnackbar = ({
       if (reason !== "clickaway") onClose();
     }}
     message="Note moved to trash"
-    // Above the bottom bar and clear of the new note button.
-    sx={isPhone ? { bottom: { xs: 72 }, right: { xs: 88 } } : undefined}
+    // Above the bottom bar and clear of the floating button.
+    sx={
+      isPhone
+        ? aboveFab
+          ? { bottom: { xs: FAB_BOTTOM + 64 } }
+          : { bottom: { xs: FAB_BOTTOM }, right: { xs: 88 } }
+        : undefined
+    }
     action={
       <Button
         data-testid="undo-trash-btn"

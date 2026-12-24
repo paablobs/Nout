@@ -1,9 +1,10 @@
 import { Box, Button, ListItem, Skeleton, Typography } from "@mui/material";
 import { Delete as DeleteIcon } from "@mui/icons-material";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 import type { Note } from "../../../repositories/types";
 import CustomCard from "../../Card/Card";
+import NoteActionsSheet from "../../Card/NoteActionsSheet";
 
 interface Folder {
   id: string;
@@ -76,6 +77,10 @@ const FolderView = ({
   onHideNote,
   onNewNote,
 }: MiddlePanelProps) => {
+  // The note is kept while the sheet slides out, even if it left the list.
+  const [sheetNote, setSheetNote] = useState<Note | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   if (loading) {
     return (
       <>
@@ -178,8 +183,28 @@ const FolderView = ({
           onSelect={onCardSelect ? () => onCardSelect(card.id) : undefined}
           selected={selectedNoteId === card.id}
           compact={compact}
+          onOpenActions={
+            compact
+              ? () => {
+                  setSheetNote(card);
+                  setSheetOpen(true);
+                }
+              : undefined
+          }
         />
       ))}
+      {compact && sheetNote && (
+        <NoteActionsSheet
+          open={sheetOpen}
+          note={sheetNote}
+          folders={folders}
+          onClose={() => setSheetOpen(false)}
+          onFav={() => onFavNote(sheetNote.id)}
+          onMove={(folderId) => onMoveNoteToFolder(sheetNote.id, folderId)}
+          onHide={() => onHideNote(sheetNote.id)}
+          onTrash={() => onTrashNote(sheetNote.id)}
+        />
+      )}
     </>
   );
 };

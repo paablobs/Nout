@@ -13,6 +13,8 @@ export interface CustomCardProps {
   folders?: { id: string; name: string; color?: string }[];
   onMoveToFolder?: (noteId: string, folderId: string | null) => void;
   folderId?: string | null;
+  // Phone: opens the shared actions sheet instead of the card menu.
+  onOpenActions?: (id: string) => void;
   onSelect?: (id: string) => void;
   selected?: boolean;
   compact?: boolean;
