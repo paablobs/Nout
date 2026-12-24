@@ -22,12 +22,13 @@ test("renders the app title", async ({ page, isMobile }) => {
   }
 });
 
-test("shows navigation items", async ({ page }) => {
+test("shows navigation items", async ({ page, isMobile }) => {
   await openDrawerIfNeeded(page);
   await expect(page.locator(testId("nav-scratchpad"))).toBeVisible();
   await expect(page.locator(testId("nav-notes"))).toBeVisible();
   await expect(page.locator(testId("nav-favorites"))).toBeVisible();
-  await expect(page.locator(testId("nav-trash"))).toBeVisible();
+  // Phones open trash from the account sheet.
+  await expect(page.locator(testId("nav-trash"))).toHaveCount(isMobile ? 0 : 1);
 });
 
 test("shows new note button", async ({ page, isMobile }) => {

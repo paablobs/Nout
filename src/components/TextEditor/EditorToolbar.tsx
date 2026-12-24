@@ -1,4 +1,12 @@
-import { Box, Divider, IconButton, Stack, Tooltip } from "@mui/material";
+import { useState, type MouseEvent } from "react";
+import {
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  Stack,
+  Tooltip,
+} from "@mui/material";
 import {
   Code,
   DataObject,
@@ -9,6 +17,7 @@ import {
   FormatQuote,
   FormatStrikethrough,
   Highlight,
+  MoreHoriz,
   Redo,
   Title,
   Undo,
@@ -25,7 +34,6 @@ interface Command {
   run: (editor: Editor) => void;
 }
 
-// History comes first so undo is always on screen on a phone.
 const GROUPS: Command[][] = [
   [
     { label: "Undo", icon: <Undo />, run: (e) => chain(e).undo().run() },
@@ -99,38 +107,137 @@ const GROUPS: Command[][] = [
   ],
 ];
 
-interface EditorToolbarProps {
-  editor: Editor;
-  // Phone placement: below the text, with touch sized buttons.
-  bottom?: boolean;
-}
+const COMMANDS = GROUPS.flat();
+const QUICK_LABELS = [
+  "Undo",
+  "Redo",
+  "Heading",
+  "Bold",
+  "Bullet list",
+  "Highlight",
+];
+const QUICK = COMMANDS.filter(({ label }) => QUICK_LABELS.includes(label));
+const MORE = COMMANDS.filter(({ label }) => !QUICK_LABELS.includes(label));
 
-const EditorToolbar = ({ editor, bottom }: EditorToolbarProps) => {
-  const active = useEditorState({
+const useActiveNames = (editor: Editor) =>
+  useEditorState({
     editor,
     selector: ({ editor: current }) =>
-      GROUPS.flat().flatMap(({ name }) =>
+      COMMANDS.flatMap(({ name }) =>
         name && current.isActive(name) ? [name] : [],
       ),
   });
-  const size = bottom ? 40 : 34;
+
+// Keeps focus in the text, so the phone keyboard stays open.
+const keepFocus = (event: MouseEvent) => event.preventDefault();
+
+const PHONE_BUTTON = { flex: "1 1 0", maxWidth: 52, height: 48 };
+
+// Fits any phone without scrolling: the most used formats, and the rest in a
+// panel that is part of the page rather than a sheet, which would take focus
+// from the text and close the keyboard.
+export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
+  const [expanded, setExpanded] = useState(false);
+  const active = useActiveNames(editor);
+  const isPressed = ({ name }: Command) =>
+    Boolean(name && active.includes(name));
+
+  return (
+    <Box
+      role="toolbar"
+      aria-label="Formatting"
+      onMouseDown={keepFocus}
+      sx={{
+        flexShrink: 0,
+        borderTop: 1,
+        borderColor: "divider",
+        bgcolor: "background.default",
+      }}
+    >
+      {expanded && (
+        <Box
+          id="more-formatting"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 1,
+            p: 1,
+            pb: 0.5,
+          }}
+        >
+          {MORE.map((command) => (
+            <Button
+              key={command.label}
+              aria-pressed={isPressed(command)}
+              variant={isPressed(command) ? "contained" : "outlined"}
+              color={isPressed(command) ? "primary" : "inherit"}
+              onClick={() => {
+                command.run(editor);
+                setExpanded(false);
+              }}
+              sx={{
+                flexDirection: "column",
+                minWidth: 0,
+                px: 0.5,
+                py: 0.75,
+                borderColor: "divider",
+                textTransform: "none",
+                fontSize: 12,
+                lineHeight: 1.5,
+                "& svg": { fontSize: 20 },
+              }}
+            >
+              {command.icon}
+              {command.label}
+            </Button>
+          ))}
+        </Box>
+      )}
+      <Stack direction="row" sx={{ justifyContent: "space-between", px: 0.5 }}>
+        {QUICK.map((command) => (
+          <IconButton
+            key={command.label}
+            aria-label={command.label}
+            aria-pressed={command.name ? isPressed(command) : undefined}
+            color={isPressed(command) ? "primary" : "default"}
+            onClick={() => command.run(editor)}
+            sx={PHONE_BUTTON}
+          >
+            {command.icon}
+          </IconButton>
+        ))}
+        <IconButton
+          aria-label="More formatting"
+          aria-expanded={expanded}
+          aria-controls={expanded ? "more-formatting" : undefined}
+          color={expanded || MORE.some(isPressed) ? "primary" : "default"}
+          onClick={() => setExpanded(!expanded)}
+          sx={PHONE_BUTTON}
+        >
+          <MoreHoriz />
+        </IconButton>
+      </Stack>
+    </Box>
+  );
+};
+
+const EditorToolbar = ({ editor }: { editor: Editor }) => {
+  const active = useActiveNames(editor);
 
   return (
     <Stack
       direction="row"
       role="toolbar"
       aria-label="Formatting"
-      // Keeps focus in the text, so the phone keyboard stays open.
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={keepFocus}
       sx={{
         alignItems: "center",
         flexShrink: 0,
         overflowX: "auto",
         scrollbarWidth: "none",
         px: 1,
-        py: bottom ? 0.5 : 0.25,
-        borderTop: bottom ? 1 : 0,
-        borderBottom: bottom ? 0 : 1,
+        py: 0.25,
+        borderBottom: 1,
         borderColor: "divider",
         bgcolor: "background.default",
       }}
@@ -153,8 +260,8 @@ const EditorToolbar = ({ editor, bottom }: EditorToolbarProps) => {
                   color={pressed ? "primary" : "default"}
                   onClick={() => run(editor)}
                   sx={{
-                    width: size,
-                    height: size,
+                    width: 34,
+                    height: 34,
                     borderRadius: 1.5,
                     "& svg": { fontSize: 20 },
                   }}

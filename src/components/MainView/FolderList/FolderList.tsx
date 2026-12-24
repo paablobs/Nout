@@ -1,35 +1,47 @@
 import {
+  alpha,
   Box,
-  Button,
+  Card,
+  CardActionArea,
+  Fab,
   IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
   Menu,
   MenuItem,
+  Stack,
+  Typography,
 } from "@mui/material";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import { useState } from "react";
 
-interface Folder {
-  id: string;
-  name: string;
-  color?: string;
-}
+import type { Folder } from "../../../repositories/types";
+import { formatRelativeTime } from "../../../utils/formatRelativeTime";
+import type { FolderSummary } from "../../../utils/noteCounts";
+import { FAB_BOTTOM } from "../phoneLayout";
+
+const DEFAULT_FOLDER_COLOR = "#FFC107";
 
 interface FolderListProps {
   folders: Folder[];
+  summaries: Record<string, FolderSummary>;
   onFolderSelect: (folderId: string) => void;
   onRenameFolder: (folder: Folder) => void;
   onDeleteFolder: (folder: Folder) => void;
-  onAddFolder?: () => void;
+  onAddFolder: () => void;
 }
+
+const describe = ({ count, updatedAt }: FolderSummary) =>
+  [
+    count === 0 ? "Empty" : `${count} ${count === 1 ? "note" : "notes"}`,
+    updatedAt ? formatRelativeTime(updatedAt) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 const FolderList = ({
   folders,
+  summaries,
   onFolderSelect,
   onRenameFolder,
   onDeleteFolder,
@@ -38,87 +50,103 @@ const FolderList = ({
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [menuFolder, setMenuFolder] = useState<Folder | null>(null);
 
-  const handleMenuOpen = (e: React.MouseEvent, folder: Folder) => {
-    e.stopPropagation();
-    setMenuAnchor(e.currentTarget as HTMLElement);
-    setMenuFolder(folder);
-  };
-
   const handleMenuClose = () => {
     setMenuAnchor(null);
     setMenuFolder(null);
   };
 
-  if (folders.length === 0) {
-    return (
-      <Box
-        sx={{
-          paddingX: 2,
-          paddingY: 6,
-          textAlign: "center",
-        }}
-      >
-        <p style={{ color: "rgba(255,255,255,0.6)" }}>
-          No folders yet. Create one to organize your notes.
-        </p>
-        {onAddFolder && (
-          <Button
-            data-testid="new-folder-btn"
-            variant="outlined"
-            startIcon={<CreateNewFolderIcon />}
-            onClick={onAddFolder}
-            sx={{ marginTop: 1 }}
-          >
-            New folder
-          </Button>
-        )}
-      </Box>
-    );
-  }
-
   return (
     <>
-      {onAddFolder && (
-        <Box
+      {folders.length === 0 && (
+        <Typography
           sx={{
-            paddingX: 2,
-            paddingY: 1,
+            px: 2,
+            py: 6,
+            textAlign: "center",
+            color: "text.secondary",
           }}
         >
-          <Button
-            data-testid="new-folder-btn"
-            variant="outlined"
-            fullWidth
-            startIcon={<CreateNewFolderIcon />}
-            onClick={onAddFolder}
-          >
-            New folder
-          </Button>
-        </Box>
+          No folders yet. Create one to organize your notes.
+        </Typography>
       )}
-      <List disablePadding>
-        {folders.map((folder) => (
-          <ListItemButton
+      {folders.map((folder) => {
+        const color = folder.color ?? DEFAULT_FOLDER_COLOR;
+        return (
+          <Card
             key={folder.id}
-            data-testid={`folder-list-item-${folder.name}`}
-            onClick={() => onFolderSelect(folder.id)}
+            variant="outlined"
+            sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}
           >
-            <ListItemIcon>
-              <FolderIcon sx={{ color: folder.color ?? "#FFC107" }} />
-            </ListItemIcon>
-            <ListItemText primary={folder.name} />
+            <CardActionArea
+              data-testid={`folder-list-item-${folder.name}`}
+              onClick={() => onFolderSelect(folder.id)}
+              sx={{ p: 1.5, minWidth: 0 }}
+            >
+              <Stack
+                direction="row"
+                spacing={1.75}
+                sx={{ alignItems: "center" }}
+              >
+                <Box
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    flexShrink: 0,
+                    display: "grid",
+                    placeItems: "center",
+                    borderRadius: 1.5,
+                    bgcolor: alpha(color, 0.18),
+                  }}
+                >
+                  <FolderIcon sx={{ color }} />
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 700 }}>
+                    {folder.name}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    component="div"
+                    noWrap
+                    sx={{ color: "text.secondary" }}
+                  >
+                    {describe(summaries[folder.id] ?? { count: 0 })}
+                  </Typography>
+                </Box>
+              </Stack>
+            </CardActionArea>
             <IconButton
-              edge="end"
               data-testid={`folder-menu-${folder.name}`}
-              onClick={(e) => handleMenuOpen(e, folder)}
               aria-label={`Options for ${folder.name}`}
-              size="small"
+              onClick={(event) => {
+                setMenuAnchor(event.currentTarget);
+                setMenuFolder(folder);
+              }}
+              sx={{ width: 48, height: 48, mx: 0.5 }}
             >
               <MoreVertIcon />
             </IconButton>
-          </ListItemButton>
-        ))}
-      </List>
+          </Card>
+        );
+      })}
+      <Fab
+        data-testid="new-folder-btn"
+        variant="extended"
+        color="primary"
+        onClick={onAddFolder}
+        sx={{
+          position: "fixed",
+          bottom: FAB_BOTTOM,
+          right: 16,
+          zIndex: 1000,
+          gap: 1,
+          textTransform: "none",
+          fontWeight: 700,
+        }}
+      >
+        <CreateNewFolderIcon />
+        New folder
+      </Fab>
       <Menu
         anchorEl={menuAnchor}
         open={Boolean(menuAnchor)}

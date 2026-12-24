@@ -8,7 +8,7 @@ import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 
 import { ColorHighlighter } from "./ColorHighlighter/ColorHighlighter";
 import { SmilieReplacer } from "./SmilieReplacer/SmilieReplacer";
-import EditorToolbar from "./EditorToolbar";
+import EditorToolbar, { PhoneToolbar } from "./EditorToolbar";
 import "./TipTap.css";
 
 interface TiptapProps {
@@ -90,7 +90,7 @@ const Tiptap = ({
           <EditorContent editor={editor} className="editorShell__content" />
         </div>
         {editor && editable && toolbar === "bottom" && (
-          <EditorToolbar editor={editor} bottom />
+          <PhoneToolbar editor={editor} />
         )}
       </div>
     </EditorContext.Provider>

@@ -1,9 +1,9 @@
-import { BottomNavigation, BottomNavigationAction } from "@mui/material";
+import { alpha, BottomNavigation, BottomNavigationAction } from "@mui/material";
 import NotesIcon from "@mui/icons-material/NotesOutlined";
 import StarIcon from "@mui/icons-material/StarBorder";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
-import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import ScratchpadIcon from "@mui/icons-material/DashboardCustomizeOutlined";
+import { BOTTOM_NAV_HEIGHT } from "../phoneLayout";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 
 interface BottomNavProps {
@@ -11,6 +11,7 @@ interface BottomNavProps {
   onViewChange: (view: SelectedView) => void;
 }
 
+// Trash is reached from the account sheet, so each tab has room for its label.
 const TABS: {
   view: SelectedView;
   label: string;
@@ -36,12 +37,6 @@ const TABS: {
     testId: "nav-folders",
   },
   {
-    view: selectedView.TRASH,
-    label: "Trash",
-    icon: <DeleteIcon />,
-    testId: "nav-trash",
-  },
-  {
     view: selectedView.SCRATCHPAD,
     label: "Scratchpad",
     icon: <ScratchpadIcon />,
@@ -64,10 +59,22 @@ const BottomNav = ({ currentView, onViewChange }: BottomNavProps) => {
         flexShrink: 0,
         width: "100%",
         maxWidth: "100%",
+        height: BOTTOM_NAV_HEIGHT,
+        borderTop: 1,
+        borderColor: "divider",
         "& .MuiBottomNavigationAction-root": {
           minWidth: 0,
           flex: "1 1 0",
-          padding: "6px 0",
+          padding: "8px 0",
+        },
+        "& .MuiSvgIcon-root": {
+          boxSizing: "content-box",
+          px: 2,
+          py: 0.25,
+          borderRadius: 4,
+        },
+        "& .Mui-selected .MuiSvgIcon-root": {
+          bgcolor: (theme) => alpha(theme.palette.primary.main, 0.18),
         },
       }}
     >

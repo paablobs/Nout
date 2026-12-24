@@ -1,7 +1,6 @@
 import {
   Box,
   Button,
-  ButtonBase,
   Dialog,
   DialogActions,
   DialogContent,
@@ -9,11 +8,8 @@ import {
   Typography,
 } from "@mui/material";
 import { blue } from "@mui/material/colors";
-import {
-  ACCENT_PRESETS,
-  DEFAULT_ACCENT,
-  DEFAULT_SECONDARY,
-} from "../../../utils/accentTheme";
+import { ACCENT_PRESETS, DEFAULT_ACCENT } from "../../../utils/accentTheme";
+import AccentSwatches from "./AccentSwatches";
 
 interface SettingsDialogProps {
   isOpen: boolean;
@@ -26,44 +22,6 @@ interface SettingsDialogProps {
 }
 
 const SWATCH_SIZE = 40;
-
-// Shows both colors of the original palette: MUI's default primary and the
-// default green action color.
-const DEFAULT_SWATCH_BACKGROUND = `linear-gradient(135deg, ${blue[200]} 50%, ${DEFAULT_SECONDARY} 50%)`;
-
-interface SwatchProps {
-  label: string;
-  background: string;
-  selected: boolean;
-  testId: string;
-  onSelect: () => void;
-}
-
-const Swatch = ({
-  label,
-  background,
-  selected,
-  testId,
-  onSelect,
-}: SwatchProps) => (
-  <ButtonBase
-    data-testid={testId}
-    aria-label={label}
-    aria-pressed={selected}
-    title={label}
-    onClick={onSelect}
-    sx={{
-      width: SWATCH_SIZE,
-      height: SWATCH_SIZE,
-      borderRadius: "50%",
-      background,
-      border: 2,
-      borderColor: selected ? "text.primary" : "transparent",
-      outline: selected ? 0 : "1px solid rgba(255, 255, 255, 0.2)",
-      outlineOffset: -2,
-    }}
-  />
-);
 
 const SettingsDialog = ({
   isOpen,
@@ -92,25 +50,11 @@ const SettingsDialog = ({
         <Typography variant="subtitle2" component="h3" gutterBottom>
           Accent color
         </Typography>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-          <Swatch
-            testId="accent-default"
-            label="Default"
-            background={DEFAULT_SWATCH_BACKGROUND}
-            selected={isDefault}
-            onSelect={() => onAccentChange(DEFAULT_ACCENT)}
-          />
-          {ACCENT_PRESETS.map((preset) => (
-            <Swatch
-              key={preset.value}
-              testId={`accent-${preset.name.toLowerCase()}`}
-              label={preset.name}
-              background={preset.value}
-              selected={accent === preset.value}
-              onSelect={() => onAccentChange(preset.value)}
-            />
-          ))}
-        </Box>
+        <AccentSwatches
+          accent={accent}
+          testIdPrefix="accent"
+          onAccentChange={onAccentChange}
+        />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 2.5 }}>
           {/* Uncontrolled on purpose: React's onChange fires on every drag
               step of a color input. The native change event fires once the

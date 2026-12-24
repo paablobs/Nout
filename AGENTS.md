@@ -48,11 +48,12 @@ This is not a style guide — it is a _mental architecture guide_.
 ## 0.1. Where things live (read this before touching code)
 
 - `src/repositories/` — the only persistence seam. `types.ts` defines `Note`, `Folder`, `NotesRepository`, `FoldersRepository`. `local/` implements them on localStorage, `cloud/` on Firestore (batched via `firestoreBatch.ts`). Components and hooks must go through these, never call Firestore directly (the only exceptions are `useNotes` and `useCloudSync`, which own the subscriptions).
-- `src/utils/` — pure functions, no React, no Firebase. `noteTransforms` (create/toggle/trash/untrash/restore/move), `filteredNotes` (per-view filtering, the single source of truth), `noteQuery` (search + sorting), `noteSchema` (normalize/sanitize/backfill), `noteMigration` (first-sign-in `planMigration`), `noteLifecycle` (30-day purge via `selectPurgeIds`), `notePreview` (HTML to card title and body), `noteCounts` (sidebar counters, built on `filterNotes`), `noteMutationQueue` (per-note write ordering and save status), `selectedView` (view constants), `accentTheme` (accent normalization, contrast-safe palette derivation, presets, cloud (de)serialization).
+- `src/utils/` — pure functions, no React, no Firebase. `noteTransforms` (create/toggle/trash/untrash/restore/move), `filteredNotes` (per-view filtering, the single source of truth), `noteQuery` (search + sorting), `noteSchema` (normalize/sanitize/backfill), `noteMigration` (first-sign-in `planMigration`), `noteLifecycle` (30-day purge via `selectPurgeIds`), `notePreview` (HTML to card title and body), `noteCounts` (sidebar counters and folder summaries, built on `filterNotes`), `swipe` (thresholds and axis detection for the card gesture), `noteMutationQueue` (per-note write ordering and save status), `selectedView` (view constants), `accentTheme` (accent normalization, contrast-safe palette derivation, presets, cloud (de)serialization).
 - `src/hooks/` — external data subscriptions. `useNotes` owns notes + folders live-sync (localStorage when signed out, `onSnapshot` when signed in, debounced ~400ms cloud saves, migration + purge on connect) and exposes all note/folder actions. `useCloudSync` is the generic single-doc sync used by `useScratchpad` and `useThemeAccent`; it takes optional `onRemoteValue` (called from the snapshot handler when a remote value is applied, never during an unsettled local write) and `shouldSeed` (whether a missing cloud doc is created from the local value). `useThemeAccent` keeps the local key as what the UI reads (picks apply instantly, first paint never waits for the cloud) and uses `useCloudSync` only to sync it. `useLocalStorage` is the cross-tab localStorage bridge.
 - `src/contexts/` — `SessionContext` (`useSession`: auth state, Google sign-in with redirect fallback, sign-out), `ErrorContext` (`useReportError`: snackbar).
 - `src/components/MainView/` — the app shell. `MainView.tsx` composes `Sidebar`, `FolderView`, `FolderList`, `NoteEditorPanel`, `BottomNav`, `FabNewNote`, dialogs, `SearchNotesField`. Desktop shows the full `Sidebar`; tablet shows `SidebarRail` and opens `Sidebar` in a `Drawer`; `UndoSnackbar` reverts the last trash; `NoteEditorPanel` renders the note header, save status and trash banner. Local UI state lives in `hooks/useViewState` (view/folder/note selection reducer), `hooks/useDialogs` (dialog reducer), `hooks/useOfflineStatus`, `hooks/useKeyboardInset` (keeps the phone toolbar above the on-screen keyboard). `SettingsDialog` (accent picker) is presentational; `App` owns the single accent subscription and passes `accent`/`onAccentChange` to `MainView`.
-- `src/components/Card/` — `Card` (list card; `compact` is the phone layout with a one-line preview) and `NoteActionsMenu` (move, hide, trash), plus `Card.types.ts`.
+- `src/components/Card/` — `Card` (list card; `compact` is the phone layout with a one-line preview) and `NoteActionsMenu` (move, hide, trash), `SwipeRow` (phone: right to favorite, left to trash; touch only), plus `Card.types.ts`.
+- `src/components/PhoneSheet/` — bottom sheet used by every phone menu (`NoteActionsSheet`, `AccountSheet`). `useCloseWatcher` makes the Android back button close it without touching the history. `FolderView` owns the single note sheet, so cards do not mount one each.
 - `src/components/TextEditor/` — `TipTap.tsx`, `EditorToolbar.tsx` (formatting; top on tablet/desktop, bottom on phone) plus custom extensions.
 - `src/theme.ts` — breakpoints (`sm` 768 phone, `md` 1024 desktop), dark palette, JetBrains Mono. `createNoutTheme(accent)` builds the theme: the default accent leaves MUI's primary/info and the original secondary untouched; a custom accent sets `primary` and `info` (the contrast-clamped accent) and a dark `secondary` derived from it. `App` rebuilds it with `useMemo` when the accent changes. Do not switch to MUI `cssVariables` mode: `Card` and `SidebarRail` use `alpha(theme.palette.primary.main, …)`.
 - `firestore.rules` — per-user `users/{uid}/...` namespace with strict note/folder/scratchpad/theme schemas (`meta/theme` is `{ value }`, `""` or a lowercase `#rrggbb`; keep it in agreement with `serializeAccent`). Keep rules, `noteSchema.ts`, and the cloud repositories in agreement when the model changes.
@@ -82,7 +83,7 @@ There is no `category` field. Legacy `category` values are stripped on write and
 - Deleting a folder trashes its notes. Hidden notes are excluded from the All-notes list but stay visible inside their folder.
 - Search is a plain-text match over the HTML content, within Notes, Favorites and Folders views. Note previews are sanitized text extracted from the HTML.
 - Trash restores notes and purges them automatically after 30 days.
-- Accent themes: a preset or any custom color, chosen in Settings (sidebar footer on desktop, account menu on phone). Dark picks are lightened automatically so they stay readable, and the default look is unchanged until an accent is picked. The Google sign-in button follows the accent.
+- Accent themes: a preset or any custom color, chosen in Settings (sidebar footer on desktop, account sheet on phone). Dark picks are lightened automatically so they stay readable, and the default look is unchanged until an accent is picked. The Google sign-in button follows the accent.
 - Signed-in users can delete their account from Settings: after a fresh Google sign-in, `AccountDeletionGate` unmounts the app, `deleteUserData` removes every doc under `users/{uid}`, then the Auth user and local data are removed. A new collection or meta doc must be added to `deleteUserData`.
 - Errors surface in a snackbar instead of dying in the console. The app ships a generated OG image and SEO meta for `nout.it`.
 
@@ -101,7 +102,7 @@ Other scripts: `pnpm lint` (oxlint), `pnpm lint:fix`, `pnpm format` (oxfmt), `pn
 
 ## 0.3. Cloud mode (Firebase, optional)
 
-The Firebase web config is bundled with the app, so cloud mode works out of the box after cloning. Signing in happens through `Sign in with Google` in the sidebar (account menu on phone).
+The Firebase web config is bundled with the app, so cloud mode works out of the box after cloning. Signing in happens through `Sign in with Google` in the sidebar (account sheet on phone).
 
 - Without a cloud connection, data lives in localStorage (offline-first behavior).
 - With a cloud connection, notes, folders, scratchpad and accent color live in Firestore and update live across devices through `onSnapshot` listeners.
@@ -128,7 +129,7 @@ pnpm exec firebase-tools@latest deploy --only firestore:rules
 
 Breakpoints live in `src/theme.ts`: phone below 768px, tablet 768–1023px, desktop at 1024px and up (`sm`/`md`).
 
-- Phone: drill-down navigation (list → note), bottom tab bar (`BottomNav`), folders root screen (`FolderList`), compact cards (`Card` with `compact`), `FabNewNote`, full-screen dialogs, and browser-history integration so the back button walks back through notes, folders and scratchpad.
+- Phone: drill-down navigation (list → note), bottom tab bar (`BottomNav`, without Trash), account sheet (`AccountSheet`: sign-in, accent, trash, settings), folders root screen (`FolderList`), compact cards (`Card` with `compact`), `FabNewNote`, full-screen dialogs, and browser-history integration so the back button walks back through notes, folders and scratchpad.
 - Tablet: icon rail (`SidebarRail`) plus a drawer with the full sidebar, two-pane list and editor.
 - Desktop: persistent sidebar (`Sidebar`), two-pane list plus editor.
 - `MainView` derives which pane to show from view state plus `useMediaQuery`; view state itself lives in the `useViewState` reducer.
@@ -155,7 +156,7 @@ Breakpoints live in `src/theme.ts`: phone below 768px, tablet 768–1023px, desk
 - Scratchpad editing and localStorage persistence
 - Search filtering, empty-result states, and hidden-note search semantics; Favorites filtering
 - Accent themes: default look, stored and invalid accents, picking a preset or custom color in Settings (desktop and phone), dark colors lifted for contrast, reset, and the sign-in button following the accent
-- Phone drill-down: list to editor navigation, back-button history, bottom nav, folders root, compact cards, FAB visibility
+- Phone drill-down: list to editor navigation, back-button history, bottom nav, swipe gestures, note and account sheets, folders root, compact cards, FAB visibility
 
 `pnpm test` runs the full suite of unit + firebase tests. CI (`.github/workflows/ci.yml`, required on PRs) runs `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test:unit`, `pnpm test:firebase`, then installs Chromium/WebKit and runs `pnpm test:e2e`. On pushes to `master`, a `release` job follows (see 0.6).
 
@@ -311,8 +312,11 @@ Plus `useSession()` for auth and `useReportError()` for failure display. Compone
 
 - Breakpoints come from the theme (`useMediaQuery(theme.breakpoints.down("sm"))` for phone). Do not hardcode pixel values in components; `BREAKPOINT_PHONE`/`BREAKPOINT_TABLET` live in `src/theme.ts`.
 - Phone uses drill-down navigation backed by `history.pushState`/`popstate` in `MainView.tsx` (`phoneHistoryState`, `phoneParentState`, `needsPhoneParentEntry`). When adding a phone-navigable state, extend those helpers instead of adding parallel history logic.
-- Phone-only UI (`BottomNav`, `FolderList`, `FabNewNote`, compact `Card`, fullScreen dialogs, phone toolbar + account menu) is derived from `isPhone` plus view state during render. Do not duplicate this branching into new state.
-- E2E coverage for responsive behavior lives in `tests/e2e/phone-drill-down.spec.ts` and runs on all three Playwright projects. Update it when navigation changes.
+- Trash is a drill-in screen on phone: it is opened from the account sheet, pushes a history entry and hides the bottom bar.
+- Offsets above the bottom bar come from `MainView/phoneLayout.ts`.
+- Phone toolbar formats that do not fit are in an inline panel (`PhoneToolbar`), not a sheet: a modal would take focus from the text and close the keyboard.
+- Phone-only UI (`BottomNav`, `FolderList`, `FabNewNote`, compact `Card`, fullScreen dialogs, phone toolbar + account sheet) is derived from `isPhone` plus view state during render. Do not duplicate this branching into new state.
+- E2E coverage for responsive behavior lives in `tests/e2e/phone-drill-down.spec.ts` and `tests/e2e/phone-ux.spec.ts` (phone only, real touch input through CDP) and runs on all three Playwright projects. Update it when navigation changes.
 
 ---
 
