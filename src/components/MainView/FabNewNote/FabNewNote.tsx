@@ -12,7 +12,7 @@ const FabNewNote = ({ onClick, visible }: FabNewNoteProps) => {
   return (
     <Fab
       data-testid="fab-new-note"
-      color="secondary"
+      color="primary"
       aria-label="New note"
       onClick={onClick}
       sx={{

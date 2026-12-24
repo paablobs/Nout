@@ -1,224 +1,208 @@
-import Card from "@mui/material/Card";
-import Box from "@mui/material/Box";
-import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
+import { useState } from "react";
+import {
+  alpha,
+  Box,
+  Card,
+  CardActionArea,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { yellow } from "@mui/material/colors";
 import {
+  MoreVert as MoreIcon,
+  RestoreOutlined as RestoreIcon,
   Star as StarIcon,
   StarBorder as StarredIcon,
-  RestoreOutlined as RestoreIcon,
-  DeleteOutlineOutlined as DeleteOutlineIcon,
-  DriveFileMoveOutlined as MoveToFolderIcon,
-  PendingOutlined as ThreeDotMenuIcon,
 } from "@mui/icons-material";
-import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
-import { alpha } from "@mui/material";
 
 import { DEFAULT_CATEGORY } from "../../utils/constants";
-import { getPreviewText } from "../../utils/notePreview";
+import { getNotePreview } from "../../utils/notePreview";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
-import CompactCard from "./CompactCard";
+import NoteActionsMenu from "./NoteActionsMenu";
 import type { CustomCardProps } from "./Card.types";
-import "./Card.css";
 
-const CustomCard = (props: CustomCardProps) => {
-  if (props.compact) return <CompactCard {...props} />;
-
-  const {
-    id,
-    text,
-    isFav,
-    isTrash,
-    isHidden,
-    updatedAt,
-    trashedAt,
-    onFav,
-    onTrash,
-    onRestore,
-    onHide,
-    folders,
-    onMoveToFolder,
-    folderId,
-    onSelect,
-    selected,
-  } = props;
-
-  const moveToFolderPopup = () => (
-    <PopupState variant="popover" popupId={`move-folder-popup-${id}`}>
-      {(popupState) => {
-        const availableFolders = (folders || []).filter(
-          (f) => f.id !== folderId,
-        );
-        return (
-          <>
-            <IconButton
-              data-testid={`move-folder-btn-${id}`}
-              aria-label="Move note to folder"
-              {...bindTrigger(popupState)}
-            >
-              <MoveToFolderIcon />
-            </IconButton>
-            <Menu {...bindMenu(popupState)}>
-              {availableFolders.length > 0 ? (
-                availableFolders.map((folder: { id: string; name: string }) => (
-                  <MenuItem
-                    key={folder.id}
-                    data-testid={`move-to-folder-${folder.name}`}
-                    onClick={() => {
-                      popupState.close();
-                      if (onMoveToFolder) onMoveToFolder(id, folder.id);
-                    }}
-                  >
-                    {folder.name}
-                  </MenuItem>
-                ))
-              ) : (
-                <MenuItem disabled>There are no folders</MenuItem>
-              )}
-            </Menu>
-          </>
-        );
-      }}
-    </PopupState>
-  );
-
-  const folderLabel =
-    folders?.find((folder) => folder.id === folderId)?.name ?? DEFAULT_CATEGORY;
-  const editedLabel = formatRelativeTime(updatedAt);
-  const metaLine = isTrash
-    ? trashedAt
-      ? `Trashed ${formatRelativeTime(trashedAt)}`
-      : "Trashed"
-    : editedLabel
-      ? `${folderLabel} · edited ${editedLabel}`
-      : folderLabel;
-
-  const hideFromAllNotesPopup = () => (
-    <PopupState variant="popover" popupId={`hide-from-notes-${id}`}>
-      {(popupState) => {
-        return (
-          <>
-            <IconButton
-              data-testid={`three-dot-btn-${id}`}
-              aria-label={
-                isHidden ? "Show note in Notes" : "Hide note from Notes"
-              }
-              {...bindTrigger(popupState)}
-            >
-              <ThreeDotMenuIcon />
-            </IconButton>
-            <Menu {...bindMenu(popupState)}>
-              <MenuItem
-                data-testid={`hide-note-${id}`}
-                onClick={() => {
-                  popupState.close();
-                  if (onHide) onHide(id);
-                }}
-              >
-                {!isHidden
-                  ? `Hide from ${DEFAULT_CATEGORY}`
-                  : `Show in ${DEFAULT_CATEGORY}`}
-              </MenuItem>
-            </Menu>
-          </>
-        );
-      }}
-    </PopupState>
-  );
+// compact is the phone layout: a one line preview and always visible actions.
+const CustomCard = ({
+  id,
+  text,
+  isFav,
+  isTrash,
+  isHidden,
+  updatedAt,
+  trashedAt,
+  onFav,
+  onTrash,
+  onRestore,
+  onHide,
+  folders = [],
+  onMoveToFolder,
+  folderId,
+  onSelect,
+  selected,
+  compact,
+}: CustomCardProps) => {
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const folder = folders.find((item) => item.id === folderId);
+  const { title, body } = getNotePreview(text);
+  const when = isTrash
+    ? ["Trashed", trashedAt ? formatRelativeTime(trashedAt) : ""]
+    : [folder?.name ?? DEFAULT_CATEGORY, formatRelativeTime(updatedAt)];
+  const meta = when.filter(Boolean).join(isTrash ? " " : " · ");
+  const buttonSx = compact
+    ? { width: 44, height: 44 }
+    : { width: 34, height: 34 };
+  const textInset = compact ? (isTrash ? 6 : 11) : 0;
 
   return (
-    <Box className="box" data-testid={`note-card-${id}`}>
+    <Box
+      data-testid={`note-card-${id}`}
+      sx={{
+        position: "relative",
+        flexShrink: 0,
+        "&:hover .card-actions, &:focus-within .card-actions": { opacity: 1 },
+      }}
+    >
       <Card
-        className="box__card"
         variant="outlined"
-        onClick={
-          onSelect
-            ? (e) => {
-                const target = e.target as HTMLElement;
-                if (
-                  target.closest(
-                    "[role='menuitem'], [role='menu'], .MuiBackdrop-root",
-                  )
-                )
-                  return;
-                onSelect(id);
-              }
-            : undefined
-        }
         data-active={selected ? "true" : undefined}
         sx={
           selected
             ? (theme) => ({
-                backgroundColor: alpha(theme.palette.primary.main, 0.3),
+                borderColor: theme.palette.primary.main,
+                backgroundColor: alpha(theme.palette.primary.main, 0.16),
               })
             : {}
         }
       >
-        <CardContent>
-          <Typography variant="h5" component="div" className="box__text">
-            {getPreviewText(text)}
+        <CardActionArea
+          aria-current={selected ? "true" : undefined}
+          onClick={onSelect ? () => onSelect(id) : undefined}
+          sx={{ px: 1.5, py: compact ? 1 : 1.25 }}
+        >
+          <Typography
+            variant="subtitle1"
+            component="div"
+            noWrap
+            sx={{ fontWeight: 700, lineHeight: 1.5, pr: textInset }}
+          >
+            {title}
           </Typography>
-          <Typography variant="body2" className="box__text">
-            {metaLine}
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              pr: textInset,
+              display: "-webkit-box",
+              WebkitLineClamp: compact ? 1 : 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+              minHeight: compact ? 0 : "2.86em",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {body || "No additional text"}
           </Typography>
-        </CardContent>
-        <CardActions>
-          {!isTrash && (
-            <>
+          <Stack
+            direction="row"
+            spacing={0.75}
+            sx={{ alignItems: "center", mt: 0.75, color: "text.secondary" }}
+          >
+            <Box
+              sx={{
+                width: 8,
+                height: 8,
+                flexShrink: 0,
+                borderRadius: "50%",
+                bgcolor: folder?.color ?? "text.disabled",
+              }}
+            />
+            <Typography variant="caption" noWrap>
+              {meta}
+            </Typography>
+            {isFav && !compact && !isTrash && (
+              <StarIcon
+                sx={{ fontSize: 16, color: yellow[700], ml: "auto !important" }}
+              />
+            )}
+          </Stack>
+        </CardActionArea>
+      </Card>
+      {/* Siblings of the action area: buttons cannot be nested in a button. */}
+      <Stack
+        direction="row"
+        className="card-actions"
+        sx={
+          compact
+            ? { position: "absolute", right: 0, top: 4 }
+            : {
+                position: "absolute",
+                right: 6,
+                bottom: 4,
+                opacity: menuAnchor ? 1 : 0,
+                bgcolor: "background.paper",
+                borderRadius: 2,
+                boxShadow: 2,
+                "@media (hover: none)": { opacity: 1 },
+              }
+        }
+      >
+        {isTrash ? (
+          <Tooltip title="Restore">
+            <IconButton
+              data-testid={`restore-btn-${id}`}
+              aria-label="Restore note"
+              sx={buttonSx}
+              onClick={() => onRestore?.(id)}
+            >
+              <RestoreIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        ) : (
+          <>
+            <Tooltip
+              title={isFav ? "Remove from favorites" : "Add to favorites"}
+            >
               <IconButton
                 data-testid={`fav-btn-${id}`}
                 aria-label={
                   isFav ? "Remove from favorites" : "Add to favorites"
                 }
-                onClick={onFav ? () => onFav(id) : undefined}
+                sx={buttonSx}
+                onClick={() => onFav?.(id)}
               >
                 {isFav ? (
-                  <StarIcon sx={{ color: yellow[700] }} />
+                  <StarIcon fontSize="small" sx={{ color: yellow[700] }} />
                 ) : (
-                  <StarredIcon />
+                  <StarredIcon fontSize="small" />
                 )}
               </IconButton>
-              {moveToFolderPopup()}
-              {folderId ? hideFromAllNotesPopup() : null}
+            </Tooltip>
+            <Tooltip title="More actions">
               <IconButton
-                data-testid={`trash-btn-${id}`}
-                aria-label="Move note to trash"
-                onClick={
-                  onTrash
-                    ? (e) => {
-                        e.stopPropagation();
-                        onTrash(id);
-                      }
-                    : undefined
-                }
-                style={{ marginLeft: "auto" }}
+                data-testid={`three-dot-btn-${id}`}
+                aria-label="More actions"
+                sx={buttonSx}
+                onClick={(event) => setMenuAnchor(event.currentTarget)}
               >
-                <DeleteOutlineIcon />
+                <MoreIcon fontSize="small" />
               </IconButton>
-            </>
-          )}
-          {isTrash && (
-            <IconButton
-              data-testid={`restore-btn-${id}`}
-              aria-label="Restore note"
-              onClick={
-                onRestore
-                  ? (e) => {
-                      e.stopPropagation();
-                      onRestore(id);
-                    }
-                  : undefined
-              }
-            >
-              <RestoreIcon />
-            </IconButton>
-          )}
-        </CardActions>
-      </Card>
+            </Tooltip>
+          </>
+        )}
+      </Stack>
+      <NoteActionsMenu
+        noteId={id}
+        anchorEl={menuAnchor}
+        folders={folders}
+        folderId={folderId}
+        isHidden={isHidden}
+        onClose={() => setMenuAnchor(null)}
+        onMove={(target) => onMoveToFolder?.(id, target)}
+        onHide={() => onHide?.(id)}
+        onTrash={() => onTrash?.(id)}
+      />
     </Box>
   );
 };

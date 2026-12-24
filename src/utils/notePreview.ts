@@ -5,12 +5,30 @@ export function stripHtml(html: string): string {
   );
 }
 
-export function getPreviewText(html: string): string {
-  const plain = stripHtml(html).trim();
-  if (!plain) return "New note";
-  const lines = plain.split(/\r?\n/).flatMap((l) => {
-    const trimmed = l.trim();
-    return trimmed ? [trimmed] : [];
-  });
-  return lines.length ? lines[0] : "New note";
+const ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&nbsp;": " ",
+};
+
+// The editor stores HTML, so typed characters such as "&" arrive escaped.
+const decodeEntities = (text: string) =>
+  text.replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity]);
+
+export interface NotePreview {
+  title: string;
+  body: string;
+}
+
+export function getNotePreview(html: string): NotePreview {
+  const [title, ...rest] = stripHtml(html)
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      const trimmed = decodeEntities(line).trim();
+      return trimmed ? [trimmed] : [];
+    });
+  return { title: title ?? "New note", body: rest.join(" · ") };
 }

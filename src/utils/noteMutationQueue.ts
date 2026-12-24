@@ -4,6 +4,8 @@ type NoteWriter = (note: Note) => Promise<void>;
 type AtomicWriter = () => Promise<void>;
 type TimerHandle = ReturnType<typeof setTimeout>;
 
+export type SaveStatus = "saving" | "saved" | "error";
+
 export interface AtomicMutationOptions {
   rollbackOnFailure?: boolean;
 }
@@ -28,6 +30,8 @@ export class NoteMutationQueue {
   private readonly latest = new Map<string, Note>();
   private readonly writes = new Map<string, Promise<boolean>>();
   private readonly operations = new Set<Promise<boolean>>();
+  private readonly failed = new Set<string>();
+  private readonly listeners = new Set<() => void>();
   private readonly debounceMs: number;
   private readonly retainLatestUntilObserved: boolean;
   private readonly onError: (error: unknown) => void;
@@ -39,6 +43,17 @@ export class NoteMutationQueue {
     this.retainLatestUntilObserved = options.retainLatestUntilObserved ?? false;
     this.onError = options.onError;
   }
+
+  // Arrow properties so they can be handed to useSyncExternalStore.
+  public readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  public readonly getStatus = (): SaveStatus => {
+    if (this.pending.size > 0 || this.writes.size > 0) return "saving";
+    return this.failed.size > 0 ? "error" : "saved";
+  };
 
   public getLatest(id: string): Note | undefined {
     return this.latest.get(id);
@@ -60,6 +75,7 @@ export class NoteMutationQueue {
       this.startWrite(pending);
     }, this.debounceMs);
     this.timers.set(note.id, timer);
+    this.notify();
   }
 
   public enqueue(note: Note): void {
@@ -110,6 +126,7 @@ export class NoteMutationQueue {
       return;
     }
     ids.forEach((id) => this.writes.set(id, next));
+    this.notify();
     void next.then((succeeded) => {
       if (!succeeded) {
         ids.forEach((id) => {
@@ -163,6 +180,7 @@ export class NoteMutationQueue {
       return;
     }
     uniqueIds.forEach((id) => this.writes.set(id, next));
+    this.notify();
     void next.then((succeeded) => {
       uniqueIds.forEach((id) => this.finishWrite(id, next, succeeded));
     });
@@ -211,6 +229,7 @@ export class NoteMutationQueue {
       }
     });
     this.writes.set(note.id, next);
+    this.notify();
     void next.then((succeeded) => this.finishWrite(note.id, next, succeeded));
   }
 
@@ -224,5 +243,15 @@ export class NoteMutationQueue {
     if (succeeded && !this.pending.has(id) && !this.retainLatestUntilObserved) {
       this.latest.delete(id);
     }
+    if (succeeded) {
+      this.failed.delete(id);
+    } else {
+      this.failed.add(id);
+    }
+    this.notify();
+  }
+
+  private notify(): void {
+    this.listeners.forEach((listener) => listener());
   }
 }

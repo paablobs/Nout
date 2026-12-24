@@ -5,6 +5,7 @@ import {
   withFolderMoved,
   withRestored,
   withTrashed,
+  withUntrashed,
   withToggledFavorite,
   withToggledHidden,
   withUpdatedText,
@@ -81,6 +82,23 @@ describe("note transforms", () => {
     expect(restored.isTrash).toBe(false);
     expect(restored.isHidden).toBe(false);
     expect("trashedAt" in restored).toBe(false);
+  });
+
+  it("withUntrashed clears trash state and keeps the note hidden", () => {
+    const untrashed = withUntrashed(
+      note({ isTrash: true, isHidden: true, trashedAt: 900 }),
+    );
+    expect(untrashed.isTrash).toBe(false);
+    expect(untrashed.isHidden).toBe(true);
+    expect("trashedAt" in untrashed).toBe(false);
+  });
+
+  it("withFolderMoved shows a hidden note again when it leaves folders", () => {
+    const moved = withFolderMoved(
+      note({ folderId: "f1", isHidden: true }),
+      null,
+    );
+    expect(moved.isHidden).toBe(false);
   });
 
   it("withFolderMoved assigns and clears folderId", () => {
