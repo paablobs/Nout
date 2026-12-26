@@ -16,6 +16,7 @@ import {
   StarBorder as StarredIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 import { formatRelativeTime } from "../../../utils/formatRelativeTime";
 import { TRASH_RETENTION_DAYS } from "../../../utils/noteLifecycle";
@@ -59,16 +60,19 @@ export const NoteEditorPanel = ({
   onFav,
   onRestore,
 }: NoteEditorPanelProps) => {
+  const { t, language } = useTranslation();
   const keyboardInset = useKeyboardInset();
   const isTrash = currentView === selectedView.TRASH;
   const content =
     currentView === selectedView.SCRATCHPAD
       ? scratchpadValue
       : (selectedNote?.text ?? "");
-  const edited = selectedNote ? formatRelativeTime(selectedNote.updatedAt) : "";
+  const edited = selectedNote
+    ? formatRelativeTime(selectedNote.updatedAt, language)
+    : "";
   const favLabel = selectedNote?.isFav
-    ? "Remove from favorites"
-    : "Add to favorites";
+    ? t.note.removeFavorite
+    : t.note.addFavorite;
 
   return (
     <Box
@@ -96,7 +100,7 @@ export const NoteEditorPanel = ({
         }}
       >
         {isPhone && (
-          <IconButton edge="start" onClick={onBack} aria-label="Back">
+          <IconButton edge="start" onClick={onBack} aria-label={t.common.back}>
             <ArrowBackIcon />
           </IconButton>
         )}
@@ -108,7 +112,7 @@ export const NoteEditorPanel = ({
             <SaveStatusLine
               status={saveStatus}
               offline={offline}
-              detail={edited ? `edited ${edited}` : undefined}
+              detail={edited ? t.editor.edited(edited) : undefined}
             />
           )}
         </Box>
@@ -128,8 +132,12 @@ export const NoteEditorPanel = ({
           </Tooltip>
         )}
         {!isTrash && onTrash && (
-          <Tooltip title="Move to trash">
-            <IconButton edge="end" onClick={onTrash} aria-label="Delete note">
+          <Tooltip title={t.note.moveToTrash}>
+            <IconButton
+              edge="end"
+              onClick={onTrash}
+              aria-label={t.note.deleteNote}
+            >
               <DeleteOutlineIcon />
             </IconButton>
           </Tooltip>
@@ -143,12 +151,11 @@ export const NoteEditorPanel = ({
           sx={{ m: 1.5, alignItems: "center", flexShrink: 0 }}
           action={
             <Button color="inherit" size="small" onClick={onRestore}>
-              Restore
+              {t.note.restore}
             </Button>
           }
         >
-          Read only. Notes are deleted for good {TRASH_RETENTION_DAYS} days
-          after being trashed.
+          {t.trash.readOnly(TRASH_RETENTION_DAYS)}
         </Alert>
       )}
       <Box sx={{ flex: 1, minHeight: 0 }}>

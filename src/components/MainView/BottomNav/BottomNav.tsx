@@ -3,6 +3,8 @@ import NotesIcon from "@mui/icons-material/NotesOutlined";
 import StarIcon from "@mui/icons-material/StarBorder";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
 import ScratchpadIcon from "@mui/icons-material/DashboardCustomizeOutlined";
+import { useTranslation } from "../../../contexts/LanguageContext";
+import type { ViewLabel } from "../Sidebar/navItems";
 import { BOTTOM_NAV_HEIGHT } from "../phoneLayout";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 
@@ -14,37 +16,38 @@ interface BottomNavProps {
 // Trash is reached from the account sheet, so each tab has room for its label.
 const TABS: {
   view: SelectedView;
-  label: string;
+  label: ViewLabel;
   icon: React.ReactNode;
   testId: string;
 }[] = [
   {
     view: selectedView.NOTES,
-    label: "Notes",
+    label: "notes",
     icon: <NotesIcon />,
     testId: "nav-notes",
   },
   {
     view: selectedView.FAVORITES,
-    label: "Favorites",
+    label: "favorites",
     icon: <StarIcon />,
     testId: "nav-favorites",
   },
   {
     view: selectedView.FOLDERS,
-    label: "Folders",
+    label: "folders",
     icon: <FolderIcon />,
     testId: "nav-folders",
   },
   {
     view: selectedView.SCRATCHPAD,
-    label: "Scratchpad",
+    label: "scratchpad",
     icon: <ScratchpadIcon />,
     testId: "nav-scratchpad",
   },
 ];
 
 const BottomNav = ({ currentView, onViewChange }: BottomNavProps) => {
+  const { t } = useTranslation();
   const currentIndex = TABS.findIndex((tab) => tab.view === currentView);
 
   return (
@@ -81,7 +84,7 @@ const BottomNav = ({ currentView, onViewChange }: BottomNavProps) => {
       {TABS.map((tab) => (
         <BottomNavigationAction
           key={tab.view}
-          label={tab.label}
+          label={t.views[tab.label]}
           icon={tab.icon}
           data-testid={tab.testId}
         />

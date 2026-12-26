@@ -14,8 +14,8 @@ import {
   VisibilityOutlined as ShowIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../contexts/LanguageContext";
 import type { Folder } from "../../repositories/types";
-import { DEFAULT_CATEGORY } from "../../utils/constants";
 
 interface NoteActionsMenuProps {
   noteId: string;
@@ -40,6 +40,7 @@ const NoteActionsMenu = ({
   onHide,
   onTrash,
 }: NoteActionsMenuProps) => {
+  const { t } = useTranslation();
   const closeAnd = (action: () => void) => () => {
     onClose();
     action();
@@ -58,7 +59,7 @@ const NoteActionsMenu = ({
           key="header"
           sx={{ bgcolor: "transparent", lineHeight: "32px" }}
         >
-          Move to
+          {t.note.moveTo}
         </ListSubheader>,
         <MenuItem
           key="none"
@@ -71,7 +72,7 @@ const NoteActionsMenu = ({
           <ListItemIcon>
             <NoFolderIcon fontSize="small" />
           </ListItemIcon>
-          No folder
+          {t.note.noFolder}
           {!current && <CheckIcon fontSize="small" sx={{ ml: "auto" }} />}
         </MenuItem>,
         ...folders.map((folder) => (
@@ -106,7 +107,7 @@ const NoteActionsMenu = ({
               <HideIcon fontSize="small" />
             )}
           </ListItemIcon>
-          {isHidden ? "Show in" : "Hide from"} {DEFAULT_CATEGORY}
+          {isHidden ? t.note.showInNotes : t.note.hideFromNotes}
         </MenuItem>
       )}
       <MenuItem
@@ -117,7 +118,7 @@ const NoteActionsMenu = ({
         <ListItemIcon>
           <DeleteIcon fontSize="small" color="inherit" />
         </ListItemIcon>
-        Move to trash
+        {t.note.moveToTrash}
       </MenuItem>
     </Menu>
   );

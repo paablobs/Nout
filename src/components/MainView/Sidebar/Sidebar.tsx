@@ -22,12 +22,14 @@ import {
   WifiOffOutlined as WifiOffIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { selectedView } from "../../../utils/selectedView";
 import { canCreateNote, NAV_ITEMS } from "./navItems";
 import SidebarFolders from "./SidebarFolders";
 import type { SidebarProps } from "./Sidebar.types";
 
 const Sidebar = (props: SidebarProps) => {
+  const { t } = useTranslation();
   const {
     currentView,
     counts,
@@ -64,7 +66,7 @@ const Sidebar = (props: SidebarProps) => {
           <Chip
             data-testid="offline-chip"
             icon={<WifiOffIcon />}
-            label="Offline. Changes will sync."
+            label={t.sidebar.offline}
             size="small"
             color="warning"
           />
@@ -83,7 +85,7 @@ const Sidebar = (props: SidebarProps) => {
             onClick={onNewNote}
             sx={{ textTransform: "none", fontWeight: 700 }}
           >
-            New note
+            {t.common.newNote}
           </Button>
         </Box>
       )}
@@ -97,7 +99,7 @@ const Sidebar = (props: SidebarProps) => {
             sx={{ borderRadius: 2, mx: 1 }}
           >
             <ListItemIcon sx={{ minWidth: 36 }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
+            <ListItemText primary={t.views[item.label]} />
             {navCounts[item.view] !== undefined && (
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
                 {navCounts[item.view]}
@@ -124,25 +126,25 @@ const Sidebar = (props: SidebarProps) => {
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {cloudConnected ? (
             <Typography variant="body2" noWrap title={signedInEmail ?? ""}>
-              {signedInEmail ?? "Signed in"}
+              {signedInEmail ?? t.common.signedIn}
             </Typography>
           ) : (
             <Box data-testid="local-only-hint">
-              <Typography variant="body2">Local only</Typography>
+              <Typography variant="body2">{t.common.localOnly}</Typography>
               <Typography
                 variant="caption"
                 component="div"
                 sx={{ color: "text.secondary" }}
               >
-                Stored in this browser
+                {t.sidebar.storedInBrowser}
               </Typography>
             </Box>
           )}
         </Box>
-        <Tooltip title="Settings">
+        <Tooltip title={t.common.settings}>
           <IconButton
             data-testid="settings-btn"
-            aria-label="Settings"
+            aria-label={t.common.settings}
             onClick={onOpenSettings}
           >
             <SettingsIcon />
@@ -166,10 +168,10 @@ const Sidebar = (props: SidebarProps) => {
           sx={{ textTransform: "none" }}
         >
           {!cloudEnabled
-            ? "Cloud disabled"
+            ? t.sidebar.cloudDisabled
             : cloudConnected
-              ? "Sign out from Google"
-              : "Sign in with Google"}
+              ? t.sidebar.signOut
+              : t.sidebar.signIn}
         </Button>
       </Box>
     </Stack>

@@ -24,6 +24,7 @@ import {
   sortByUpdatedAtDesc,
 } from "../../utils/noteQuery";
 import { countNotes, summarizeFolders } from "../../utils/noteCounts";
+import { useTranslation } from "../../contexts/LanguageContext";
 import { useSession } from "../../contexts/SessionContext";
 import DeleteAccountDialog from "./DeleteAccountDialog/DeleteAccountDialog";
 import CreateFolderDialog from "./CreateFolderDialog/CreateFolderDialog";
@@ -203,6 +204,7 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
     hideNote,
   } = useNotes();
 
+  const { t } = useTranslation();
   const scratchpad = useScratchpad();
   const offline = useOfflineStatus();
   const [accountOpen, setAccountOpen] = useState(false);
@@ -283,26 +285,26 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
       currentView === selectedView.SCRATCHPAD;
 
   const editorTitle = useMemo(() => {
-    if (currentView === selectedView.SCRATCHPAD) return "Scratchpad";
-    if (currentView === selectedView.TRASH) return "Trash";
+    if (currentView === selectedView.SCRATCHPAD) return t.views.scratchpad;
+    if (currentView === selectedView.TRASH) return t.views.trash;
     if (selectedNote?.folderId) {
       const folder = folders.find((f) => f.id === selectedNote.folderId);
-      return folder?.name ?? "Notes";
+      return folder?.name ?? t.views.notes;
     }
-    return "Notes";
-  }, [currentView, selectedNote, folders]);
+    return t.views.notes;
+  }, [currentView, selectedNote, folders, t]);
 
   const viewTitle = useMemo(() => {
-    if (currentView === selectedView.SCRATCHPAD) return "Scratchpad";
-    if (currentView === selectedView.TRASH) return "Trash";
-    if (currentView === selectedView.NOTES) return "Notes";
-    if (currentView === selectedView.FAVORITES) return "Favorites";
+    if (currentView === selectedView.SCRATCHPAD) return t.views.scratchpad;
+    if (currentView === selectedView.TRASH) return t.views.trash;
+    if (currentView === selectedView.NOTES) return t.views.notes;
+    if (currentView === selectedView.FAVORITES) return t.views.favorites;
     if (currentView === selectedView.FOLDERS && validSelectedFolderId) {
       const folder = folders.find((f) => f.id === validSelectedFolderId);
-      return folder?.name ?? "Folders";
+      return folder?.name ?? t.views.folders;
     }
-    return "Folders";
-  }, [currentView, validSelectedFolderId, folders]);
+    return t.views.folders;
+  }, [currentView, validSelectedFolderId, folders, t]);
 
   useEffect(() => {
     const handlePop = (event: PopStateEvent) => {
@@ -605,7 +607,9 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
         <div className="mainView__phoneToolbar" data-testid="phone-top-bar">
           {(showFolderBack || showTrashBack) && (
             <IconButton
-              aria-label={showTrashBack ? "Back" : "Back to folders"}
+              aria-label={
+                showTrashBack ? t.common.back : t.folder.backToFolders
+              }
               onClick={handleListBack}
               edge="start"
               sx={{ mr: 0.5 }}
@@ -622,9 +626,17 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
             {viewTitle}
           </Typography>
           {Boolean(user) && offline && (
-            <Chip label="Offline" size="small" color="warning" sx={{ mr: 1 }} />
+            <Chip
+              label={t.common.offline}
+              size="small"
+              color="warning"
+              sx={{ mr: 1 }}
+            />
           )}
-          <IconButton aria-label="Account" onClick={() => setAccountOpen(true)}>
+          <IconButton
+            aria-label={t.common.account}
+            onClick={() => setAccountOpen(true)}
+          >
             <PersonIcon />
           </IconButton>
         </div>

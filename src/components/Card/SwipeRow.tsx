@@ -6,6 +6,7 @@ import {
   Star as StarIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../contexts/LanguageContext";
 import {
   canStartSwipe,
   clampSwipe,
@@ -23,6 +24,7 @@ interface SwipeRowProps {
 // Touch shortcut: right to favorite, left to trash. Both actions are also in
 // the card, so nothing depends on the gesture.
 const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
+  const { t } = useTranslation();
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -111,7 +113,11 @@ const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
         >
           {toFav ? <StarIcon /> : <DeleteIcon />}
           <Typography variant="body2" sx={{ fontWeight: 700 }}>
-            {toFav ? (isFav ? "Unfavorite" : "Favorite") : "Trash"}
+            {toFav
+              ? isFav
+                ? t.note.swipeUnfavorite
+                : t.note.swipeFavorite
+              : t.note.swipeTrash}
           </Typography>
         </Stack>
       )}

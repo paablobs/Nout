@@ -1,6 +1,7 @@
 import { Fab } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { FAB_BOTTOM } from "../phoneLayout";
 
 interface FabNewNoteProps {
@@ -9,13 +10,14 @@ interface FabNewNoteProps {
 }
 
 const FabNewNote = ({ onClick, visible }: FabNewNoteProps) => {
+  const { t } = useTranslation();
   if (!visible) return null;
 
   return (
     <Fab
       data-testid="fab-new-note"
       color="primary"
-      aria-label="New note"
+      aria-label={t.common.newNote}
       onClick={onClick}
       sx={{
         position: "fixed",

@@ -5,23 +5,25 @@ import {
   StarBorder as StarIcon,
 } from "@mui/icons-material";
 
-import { DEFAULT_CATEGORY } from "../../../utils/constants";
+import type { Translations } from "../../../i18n/en";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
+
+export type ViewLabel = keyof Translations["views"];
 
 // Shared by the full sidebar and the tablet rail.
 export const NAV_ITEMS: {
   view: SelectedView;
-  label: string;
+  label: ViewLabel;
   icon: React.ReactNode;
 }[] = [
-  { view: selectedView.NOTES, label: DEFAULT_CATEGORY, icon: <NotesIcon /> },
-  { view: selectedView.FAVORITES, label: "Favorites", icon: <StarIcon /> },
+  { view: selectedView.NOTES, label: "notes", icon: <NotesIcon /> },
+  { view: selectedView.FAVORITES, label: "favorites", icon: <StarIcon /> },
   {
     view: selectedView.SCRATCHPAD,
-    label: "Scratchpad",
+    label: "scratchpad",
     icon: <ScratchpadIcon />,
   },
-  { view: selectedView.TRASH, label: "Trash", icon: <DeleteIcon /> },
+  { view: selectedView.TRASH, label: "trash", icon: <DeleteIcon /> },
 ];
 
 export const canCreateNote = (view: SelectedView) =>

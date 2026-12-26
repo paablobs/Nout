@@ -7,6 +7,7 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "../../contexts/LanguageContext";
 import { useSession } from "../../contexts/SessionContext";
 import { createNoutTheme } from "../../theme";
 import { DEFAULT_ACCENT } from "../../utils/accentTheme";
@@ -17,6 +18,7 @@ const theme = createNoutTheme(DEFAULT_ACCENT);
 // subscription or pending save can write the data back.
 const AccountDeletionGate = ({ children }: PropsWithChildren) => {
   const { accountDeletion, dismissAccountDeletion } = useSession();
+  const { t } = useTranslation();
 
   if (!accountDeletion) return children;
 
@@ -37,14 +39,14 @@ const AccountDeletionGate = ({ children }: PropsWithChildren) => {
       >
         <CircularProgress />
         {accountDeletion === "here" ? (
-          <Typography>Deleting your account…</Typography>
+          <Typography>{t.account.deleting}</Typography>
         ) : (
           <>
-            <Typography>
-              Your account is being deleted in another tab.
-            </Typography>
+            <Typography>{t.account.deletingElsewhere}</Typography>
             {/* Way out if that tab was closed before it finished. */}
-            <Button onClick={dismissAccountDeletion}>Continue anyway</Button>
+            <Button onClick={dismissAccountDeletion}>
+              {t.account.continueAnyway}
+            </Button>
           </>
         )}
       </Box>

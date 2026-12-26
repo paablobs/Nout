@@ -21,6 +21,7 @@ import {
 } from "@mui/icons-material";
 import { yellow } from "@mui/material/colors";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import type { Folder } from "../../../repositories/types";
 import { selectedView } from "../../../utils/selectedView";
 import type { SidebarProps } from "./Sidebar.types";
@@ -37,6 +38,7 @@ const SidebarFolders = ({
   onDeleteFolder,
   onRenameFolder,
 }: SidebarProps) => {
+  const { t } = useTranslation();
   const [menu, setMenu] = useState<{
     anchor: HTMLElement;
     folder: Folder;
@@ -61,12 +63,12 @@ const SidebarFolders = ({
               alignItems: "center",
             }}
           >
-            FOLDERS
-            <Tooltip title="New folder">
+            {t.views.folders.toUpperCase()}
+            <Tooltip title={t.common.newFolder}>
               <IconButton
                 data-testid="nav-add-folder"
                 size="small"
-                aria-label="New folder"
+                aria-label={t.common.newFolder}
                 onClick={onAddFolder}
               >
                 <AddIcon fontSize="small" />
@@ -118,7 +120,7 @@ const SidebarFolders = ({
                     data-testid={`folder-menu-${folder.name}`}
                     edge="end"
                     size="small"
-                    aria-label={`Options for ${folder.name}`}
+                    aria-label={t.folder.optionsFor(folder.name)}
                     onClick={(event) =>
                       setMenu({ anchor: event.currentTarget, folder })
                     }
@@ -161,14 +163,14 @@ const SidebarFolders = ({
           data-testid={`rename-folder-${menu?.folder.name}`}
           onClick={runFromMenu(onRenameFolder)}
         >
-          Rename
+          {t.common.rename}
         </MenuItem>
         <MenuItem
           data-testid={`delete-folder-${menu?.folder.name}`}
           onClick={runFromMenu(onDeleteFolder)}
           sx={{ color: "#f28b82" }}
         >
-          Delete
+          {t.common.delete}
         </MenuItem>
       </Menu>
     </>

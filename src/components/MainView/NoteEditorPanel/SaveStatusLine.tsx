@@ -6,6 +6,7 @@ import {
   SyncOutlined as SavingIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import type { SaveStatus } from "../../../utils/noteMutationQueue";
 
 interface SaveStatusLineProps {
@@ -15,14 +16,15 @@ interface SaveStatusLineProps {
 }
 
 const SaveStatusLine = ({ status, offline, detail }: SaveStatusLineProps) => {
+  const { t } = useTranslation();
   const [Icon, label] =
     status === "error"
-      ? [ErrorIcon, "Not saved"]
+      ? [ErrorIcon, t.editor.notSaved]
       : offline
-        ? [OfflineIcon, "Offline, will sync"]
+        ? [OfflineIcon, t.editor.offline]
         : status === "saving"
-          ? [SavingIcon, "Saving…"]
-          : [SavedIcon, "Saved"];
+          ? [SavingIcon, t.editor.saving]
+          : [SavedIcon, t.editor.saved];
 
   return (
     <Stack

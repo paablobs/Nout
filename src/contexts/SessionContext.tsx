@@ -52,9 +52,6 @@ const initialLoading = (): boolean => {
   return true;
 };
 
-const describeError = (error: unknown): string =>
-  error instanceof Error ? error.message : "unknown error";
-
 export const SessionProvider = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(initialLoading);
@@ -87,7 +84,7 @@ export const SessionProvider = ({ children }: PropsWithChildren) => {
     });
 
     void getRedirectResult(auth).catch((error) => {
-      reportError(`Sign-in failed: ${describeError(error)}`);
+      reportError("signIn", error);
     });
 
     return unsubscribe;
@@ -104,7 +101,7 @@ export const SessionProvider = ({ children }: PropsWithChildren) => {
         try {
           await signInWithGoogle();
         } catch (error) {
-          reportError(`Sign-in failed: ${describeError(error)}`);
+          reportError("signIn", error);
         } finally {
           setLoading(false);
         }
@@ -125,13 +122,13 @@ export const SessionProvider = ({ children }: PropsWithChildren) => {
         const cloudDb = db;
         if (!current || !cloudDb) return;
         if (!navigator.onLine) {
-          reportError("Connect to the internet to delete your account");
+          reportError("deleteAccountOffline");
           return;
         }
         try {
           await reauthenticateWithGoogle(current);
         } catch (error) {
-          reportError(`Account not deleted: ${describeError(error)}`);
+          reportError("accountNotDeleted", error);
           return;
         }
 
@@ -145,7 +142,7 @@ export const SessionProvider = ({ children }: PropsWithChildren) => {
           await deleteUser(current);
         } catch (error) {
           console.error("Failed to delete account", error);
-          reportError("Could not delete your account. Please try again.");
+          reportError("deleteAccount");
           setDeletingHere(false);
           setDeletingUid(null);
           return;
