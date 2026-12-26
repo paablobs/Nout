@@ -6,6 +6,7 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
+import { useTranslation } from "../../../contexts/LanguageContext";
 
 interface DeleteFolderDialogProps {
   isOpen: boolean;
@@ -16,12 +17,6 @@ interface DeleteFolderDialogProps {
   onClose: () => void;
 }
 
-const notesMessage = (noteCount: number): string => {
-  if (noteCount === 0) return "No notes are inside this folder.";
-  const noun = noteCount === 1 ? "note" : "notes";
-  return `Its ${noteCount} ${noun} will be moved to Trash, where you can restore them.`;
-};
-
 const DeleteFolderDialog = ({
   isOpen,
   fullScreen,
@@ -29,33 +24,37 @@ const DeleteFolderDialog = ({
   noteCount,
   onDeleteFolder,
   onClose,
-}: DeleteFolderDialogProps) => (
-  <Dialog
-    data-testid="delete-folder-dialog"
-    open={isOpen}
-    onClose={onClose}
-    fullScreen={fullScreen}
-  >
-    <DialogTitle>Delete Folder</DialogTitle>
-    <DialogContent>
-      <DialogContentText>
-        {`Are you sure you want to delete the folder "${folderName ?? ""}"? ${notesMessage(noteCount)}`}
-      </DialogContentText>
-    </DialogContent>
-    <DialogActions>
-      <Button data-testid="delete-folder-cancel" onClick={onClose}>
-        Cancel
-      </Button>
-      <Button
-        data-testid="delete-folder-confirm"
-        onClick={onDeleteFolder}
-        color="error"
-        variant="contained"
-      >
-        Delete
-      </Button>
-    </DialogActions>
-  </Dialog>
-);
+}: DeleteFolderDialogProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <Dialog
+      data-testid="delete-folder-dialog"
+      open={isOpen}
+      onClose={onClose}
+      fullScreen={fullScreen}
+    >
+      <DialogTitle>{t.folder.deleteTitle}</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          {t.folder.deleteText(folderName ?? "", noteCount)}
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button data-testid="delete-folder-cancel" onClick={onClose}>
+          {t.common.cancel}
+        </Button>
+        <Button
+          data-testid="delete-folder-confirm"
+          onClick={onDeleteFolder}
+          color="error"
+          variant="contained"
+        >
+          {t.common.delete}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
 
 export default DeleteFolderDialog;

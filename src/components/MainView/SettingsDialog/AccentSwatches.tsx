@@ -1,5 +1,6 @@
 import { Box, ButtonBase } from "@mui/material";
 import { blue } from "@mui/material/colors";
+import { useTranslation } from "../../../contexts/LanguageContext";
 import {
   ACCENT_PRESETS,
   DEFAULT_ACCENT,
@@ -14,7 +15,7 @@ const DEFAULT_SWATCH_BACKGROUND = `linear-gradient(135deg, ${blue[200]} 50%, ${D
 
 const SWATCHES = [
   {
-    name: "Default",
+    name: "Default" as const,
     value: DEFAULT_ACCENT,
     background: DEFAULT_SWATCH_BACKGROUND,
   },
@@ -31,32 +32,36 @@ const AccentSwatches = ({
   accent,
   testIdPrefix,
   onAccentChange,
-}: AccentSwatchesProps) => (
-  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-    {SWATCHES.map(({ name, value, background }) => {
-      const selected = accent === value;
-      return (
-        <ButtonBase
-          key={name}
-          data-testid={`${testIdPrefix}-${name.toLowerCase()}`}
-          aria-label={name}
-          aria-pressed={selected}
-          title={name}
-          onClick={() => onAccentChange(value)}
-          sx={{
-            width: SWATCH_SIZE,
-            height: SWATCH_SIZE,
-            borderRadius: "50%",
-            background,
-            border: 2,
-            borderColor: selected ? "text.primary" : "transparent",
-            outline: selected ? 0 : "1px solid rgba(255, 255, 255, 0.2)",
-            outlineOffset: -2,
-          }}
-        />
-      );
-    })}
-  </Box>
-);
+}: AccentSwatchesProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+      {SWATCHES.map(({ name, value, background }) => {
+        const selected = accent === value;
+        return (
+          <ButtonBase
+            key={name}
+            data-testid={`${testIdPrefix}-${name.toLowerCase()}`}
+            aria-label={t.settings.accents[name]}
+            aria-pressed={selected}
+            title={t.settings.accents[name]}
+            onClick={() => onAccentChange(value)}
+            sx={{
+              width: SWATCH_SIZE,
+              height: SWATCH_SIZE,
+              borderRadius: "50%",
+              background,
+              border: 2,
+              borderColor: selected ? "text.primary" : "transparent",
+              outline: selected ? 0 : "1px solid rgba(255, 255, 255, 0.2)",
+              outlineOffset: -2,
+            }}
+          />
+        );
+      })}
+    </Box>
+  );
+};
 
 export default AccentSwatches;

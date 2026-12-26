@@ -4,4 +4,5 @@ export const storageKeys = {
   MIGRATION_LEDGER: "migrationLedger",
   SCRATCHPAD: "scratchpad",
   THEME_ACCENT: "themeAccent",
+  LANGUAGE: "language",
 };

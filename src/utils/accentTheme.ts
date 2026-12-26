@@ -1,4 +1,5 @@
 import { getContrastRatio } from "@mui/material/styles";
+import type { Translations } from "../i18n/en";
 
 // Empty string means "no custom accent": the theme keeps MUI's default primary
 // and the original dark-green secondary.
@@ -10,7 +11,7 @@ export const BACKGROUND_COLOR = "#0a0908";
 export const DEFAULT_SECONDARY = "#2e442e";
 
 export interface AccentPreset {
-  name: string;
+  name: Exclude<keyof Translations["settings"]["accents"], "Default">;
   value: string;
 }
 

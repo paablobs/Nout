@@ -102,7 +102,7 @@ export function useCloudSync<T>({
       void setDoc(ref, { value: serialize(pending) }, { merge: true }).catch(
         (error) => {
           console.error("Failed to flush cloud data", error);
-          reportError("Could not save your latest changes to the cloud");
+          reportError("flushCloud");
         },
       );
     };
@@ -151,7 +151,7 @@ export function useCloudSync<T>({
             },
           ).catch((error) => {
             console.error("Failed to seed cloud data", error);
-            reportError("Could not copy your local data to the cloud");
+            reportError("seedCloud");
           });
         }
       },
@@ -159,7 +159,7 @@ export function useCloudSync<T>({
         if (cancelled) return;
         setCloudLoading(false);
         console.error("Failed to load cloud data", error);
-        reportError("Could not load your cloud data");
+        reportError("loadCloud");
       },
     );
 
@@ -215,7 +215,7 @@ export function useCloudSync<T>({
             setCloudValue(confirmedValueRef.current);
           }
           console.error("Failed to update cloud data", error);
-          reportError("Could not save to the cloud");
+          reportError("saveCloud");
         })
         .finally(() => {
           if (inFlightSaveRef.current === inFlightSave) {

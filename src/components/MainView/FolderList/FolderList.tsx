@@ -15,6 +15,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import { useState } from "react";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
 import type { Folder } from "../../../repositories/types";
 import { formatRelativeTime } from "../../../utils/formatRelativeTime";
 import type { FolderSummary } from "../../../utils/noteCounts";
@@ -31,14 +32,6 @@ interface FolderListProps {
   onAddFolder: () => void;
 }
 
-const describe = ({ count, updatedAt }: FolderSummary) =>
-  [
-    count === 0 ? "Empty" : `${count} ${count === 1 ? "note" : "notes"}`,
-    updatedAt ? formatRelativeTime(updatedAt) : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
 const FolderList = ({
   folders,
   summaries,
@@ -47,8 +40,17 @@ const FolderList = ({
   onDeleteFolder,
   onAddFolder,
 }: FolderListProps) => {
+  const { t, language } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [menuFolder, setMenuFolder] = useState<Folder | null>(null);
+
+  const describe = ({ count, updatedAt }: FolderSummary) =>
+    [
+      count === 0 ? t.folder.noNotes : t.folder.noteCount(count),
+      updatedAt ? formatRelativeTime(updatedAt, language) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   const handleMenuClose = () => {
     setMenuAnchor(null);
@@ -66,7 +68,7 @@ const FolderList = ({
             color: "text.secondary",
           }}
         >
-          No folders yet. Create one to organize your notes.
+          {t.folder.noFolders}
         </Typography>
       )}
       {folders.map((folder) => {
@@ -117,7 +119,7 @@ const FolderList = ({
             </CardActionArea>
             <IconButton
               data-testid={`folder-menu-${folder.name}`}
-              aria-label={`Options for ${folder.name}`}
+              aria-label={t.folder.optionsFor(folder.name)}
               onClick={(event) => {
                 setMenuAnchor(event.currentTarget);
                 setMenuFolder(folder);
@@ -145,7 +147,7 @@ const FolderList = ({
         }}
       >
         <CreateNewFolderIcon />
-        New folder
+        {t.common.newFolder}
       </Fab>
       <Menu
         anchorEl={menuAnchor}
@@ -159,7 +161,7 @@ const FolderList = ({
             handleMenuClose();
           }}
         >
-          Rename
+          {t.common.rename}
         </MenuItem>
         <MenuItem
           data-testid="folder-delete-option"
@@ -168,7 +170,7 @@ const FolderList = ({
             handleMenuClose();
           }}
         >
-          Delete
+          {t.common.delete}
         </MenuItem>
       </Menu>
     </>

@@ -18,8 +18,8 @@ import {
   VisibilityOutlined as ShowIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../contexts/LanguageContext";
 import type { Folder, Note } from "../../repositories/types";
-import { DEFAULT_CATEGORY } from "../../utils/constants";
 import { getNotePreview } from "../../utils/notePreview";
 import PhoneSheet from "../PhoneSheet/PhoneSheet";
 
@@ -47,14 +47,15 @@ const NoteActionsSheet = ({
   onHide,
   onTrash,
 }: NoteActionsSheetProps) => {
+  const { t } = useTranslation();
   const closeAnd = (action: () => void) => () => {
     onClose();
     action();
   };
   const current = folders.find((folder) => folder.id === note.folderId);
-  const { title } = getNotePreview(note.text);
+  const title = getNotePreview(note.text).title || t.common.newNote;
   const targets = [
-    { id: null, name: "No folder", color: undefined, testId: "no-folder" },
+    { id: null, name: t.note.noFolder, color: undefined, testId: "no-folder" },
     ...folders.map((folder) => ({
       ...folder,
       testId: `folder-${folder.name}`,
@@ -65,7 +66,7 @@ const NoteActionsSheet = ({
     <PhoneSheet
       open={open}
       onClose={onClose}
-      label={`Actions for ${title}`}
+      label={t.note.actionsFor(title)}
       testId="note-actions-sheet"
     >
       <Typography noWrap sx={{ px: 2.5, pt: 1, fontWeight: 700 }}>
@@ -74,7 +75,7 @@ const NoteActionsSheet = ({
       {folders.length > 0 && (
         <Box sx={{ px: 2.5, pt: 1, pb: 2 }}>
           <Typography variant="overline" sx={{ color: "text.secondary" }}>
-            Move to
+            {t.note.moveTo}
           </Typography>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {targets.map(({ id, name, color, testId }) => {
@@ -115,7 +116,7 @@ const NoteActionsSheet = ({
             {note.isFav ? <StarIcon /> : <StarBorderIcon />}
           </ListItemIcon>
           <ListItemText
-            primary={note.isFav ? "Remove from favorites" : "Add to favorites"}
+            primary={note.isFav ? t.note.removeFavorite : t.note.addFavorite}
           />
         </ListItemButton>
         {current && (
@@ -128,7 +129,9 @@ const NoteActionsSheet = ({
               {note.isHidden ? <ShowIcon /> : <HideIcon />}
             </ListItemIcon>
             <ListItemText
-              primary={`${note.isHidden ? "Show in" : "Hide from"} ${DEFAULT_CATEGORY}`}
+              primary={
+                note.isHidden ? t.note.showInNotes : t.note.hideFromNotes
+              }
             />
           </ListItemButton>
         )}
@@ -140,7 +143,7 @@ const NoteActionsSheet = ({
           <ListItemIcon sx={{ color: "inherit" }}>
             <DeleteIcon />
           </ListItemIcon>
-          <ListItemText primary="Move to trash" />
+          <ListItemText primary={t.note.moveToTrash} />
         </ListItemButton>
       </List>
     </PhoneSheet>

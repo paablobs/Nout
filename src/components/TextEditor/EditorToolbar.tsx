@@ -24,49 +24,54 @@ import {
 } from "@mui/icons-material";
 import { useEditorState, type Editor } from "@tiptap/react";
 
+import { useTranslation } from "../../contexts/LanguageContext";
+import type { Translations } from "../../i18n/en";
+
 const chain = (editor: Editor) => editor.chain().focus();
+
+type CommandLabel = keyof Translations["editor"]["commands"];
 
 interface Command {
   // The mark or node the button toggles. History buttons have none.
   name?: string;
-  label: string;
+  label: CommandLabel;
   icon: React.ReactNode;
   run: (editor: Editor) => void;
 }
 
 const GROUPS: Command[][] = [
   [
-    { label: "Undo", icon: <Undo />, run: (e) => chain(e).undo().run() },
-    { label: "Redo", icon: <Redo />, run: (e) => chain(e).redo().run() },
+    { label: "undo", icon: <Undo />, run: (e) => chain(e).undo().run() },
+    { label: "redo", icon: <Redo />, run: (e) => chain(e).redo().run() },
   ],
   [
     {
       name: "heading",
-      label: "Heading",
+      label: "heading",
       icon: <Title />,
       run: (e) => chain(e).toggleHeading({ level: 2 }).run(),
     },
     {
       name: "bold",
-      label: "Bold",
+      label: "bold",
       icon: <FormatBold />,
       run: (e) => chain(e).toggleBold().run(),
     },
     {
       name: "italic",
-      label: "Italic",
+      label: "italic",
       icon: <FormatItalic />,
       run: (e) => chain(e).toggleItalic().run(),
     },
     {
       name: "strike",
-      label: "Strikethrough",
+      label: "strike",
       icon: <FormatStrikethrough />,
       run: (e) => chain(e).toggleStrike().run(),
     },
     {
       name: "highlight",
-      label: "Highlight",
+      label: "highlight",
       icon: <Highlight />,
       run: (e) => chain(e).toggleHighlight().run(),
     },
@@ -74,19 +79,19 @@ const GROUPS: Command[][] = [
   [
     {
       name: "bulletList",
-      label: "Bullet list",
+      label: "bulletList",
       icon: <FormatListBulleted />,
       run: (e) => chain(e).toggleBulletList().run(),
     },
     {
       name: "orderedList",
-      label: "Numbered list",
+      label: "orderedList",
       icon: <FormatListNumbered />,
       run: (e) => chain(e).toggleOrderedList().run(),
     },
     {
       name: "blockquote",
-      label: "Quote",
+      label: "blockquote",
       icon: <FormatQuote />,
       run: (e) => chain(e).toggleBlockquote().run(),
     },
@@ -94,13 +99,13 @@ const GROUPS: Command[][] = [
   [
     {
       name: "code",
-      label: "Inline code",
+      label: "code",
       icon: <Code />,
       run: (e) => chain(e).toggleCode().run(),
     },
     {
       name: "codeBlock",
-      label: "Code block",
+      label: "codeBlock",
       icon: <DataObject />,
       run: (e) => chain(e).toggleCodeBlock().run(),
     },
@@ -108,13 +113,13 @@ const GROUPS: Command[][] = [
 ];
 
 const COMMANDS = GROUPS.flat();
-const QUICK_LABELS = [
-  "Undo",
-  "Redo",
-  "Heading",
-  "Bold",
-  "Bullet list",
-  "Highlight",
+const QUICK_LABELS: CommandLabel[] = [
+  "undo",
+  "redo",
+  "heading",
+  "bold",
+  "bulletList",
+  "highlight",
 ];
 const QUICK = COMMANDS.filter(({ label }) => QUICK_LABELS.includes(label));
 const MORE = COMMANDS.filter(({ label }) => !QUICK_LABELS.includes(label));
@@ -137,6 +142,7 @@ const PHONE_BUTTON = { flex: "1 1 0", maxWidth: 52, height: 48 };
 // panel that is part of the page rather than a sheet, which would take focus
 // from the text and close the keyboard.
 export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const active = useActiveNames(editor);
   const isPressed = ({ name }: Command) =>
@@ -145,7 +151,7 @@ export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
   return (
     <Box
       role="toolbar"
-      aria-label="Formatting"
+      aria-label={t.editor.formatting}
       onMouseDown={keepFocus}
       sx={{
         flexShrink: 0,
@@ -188,7 +194,7 @@ export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
               }}
             >
               {command.icon}
-              {command.label}
+              {t.editor.commands[command.label]}
             </Button>
           ))}
         </Box>
@@ -197,7 +203,7 @@ export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
         {QUICK.map((command) => (
           <IconButton
             key={command.label}
-            aria-label={command.label}
+            aria-label={t.editor.commands[command.label]}
             aria-pressed={command.name ? isPressed(command) : undefined}
             color={isPressed(command) ? "primary" : "default"}
             onClick={() => command.run(editor)}
@@ -207,7 +213,7 @@ export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
           </IconButton>
         ))}
         <IconButton
-          aria-label="More formatting"
+          aria-label={t.editor.moreFormatting}
           aria-expanded={expanded}
           aria-controls={expanded ? "more-formatting" : undefined}
           color={expanded || MORE.some(isPressed) ? "primary" : "default"}
@@ -222,13 +228,14 @@ export const PhoneToolbar = ({ editor }: { editor: Editor }) => {
 };
 
 const EditorToolbar = ({ editor }: { editor: Editor }) => {
+  const { t } = useTranslation();
   const active = useActiveNames(editor);
 
   return (
     <Stack
       direction="row"
       role="toolbar"
-      aria-label="Formatting"
+      aria-label={t.editor.formatting}
       onMouseDown={keepFocus}
       sx={{
         alignItems: "center",
@@ -253,9 +260,9 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
           {group.map(({ name, label, icon, run }) => {
             const pressed = Boolean(name && active.includes(name));
             return (
-              <Tooltip key={label} title={label}>
+              <Tooltip key={label} title={t.editor.commands[label]}>
                 <IconButton
-                  aria-label={label}
+                  aria-label={t.editor.commands[label]}
                   aria-pressed={name ? pressed : undefined}
                   color={pressed ? "primary" : "default"}
                   onClick={() => run(editor)}

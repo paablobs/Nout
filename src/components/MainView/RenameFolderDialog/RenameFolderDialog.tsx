@@ -8,6 +8,7 @@ import {
   TextField,
 } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "../../../contexts/LanguageContext";
 
 interface RenameFolderDialogProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ const RenameFolderDialog = ({
   onRename,
   onClose,
 }: RenameFolderDialogProps) => {
+  const { t } = useTranslation();
   const [folderName, setFolderName] = useState(initialName);
   const handleClose = () => {
     onClose();
@@ -44,18 +46,16 @@ const RenameFolderDialog = ({
       fullScreen={fullScreen}
     >
       <form onSubmit={handleSubmit}>
-        <DialogTitle>Rename Folder</DialogTitle>
+        <DialogTitle>{t.folder.renameTitle}</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            Enter a new name for this folder.
-          </DialogContentText>
+          <DialogContentText>{t.folder.renameText}</DialogContentText>
           <TextField
             autoFocus
             required
             margin="dense"
             id="folderName"
             name="folderName"
-            label="Folder Name"
+            label={t.folder.name}
             type="text"
             fullWidth
             variant="standard"
@@ -71,7 +71,7 @@ const RenameFolderDialog = ({
         </DialogContent>
         <DialogActions>
           <Button data-testid="rename-folder-cancel" onClick={handleClose}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             data-testid="rename-folder-submit"
@@ -79,7 +79,7 @@ const RenameFolderDialog = ({
             variant="contained"
             color="secondary"
           >
-            Rename
+            {t.common.rename}
           </Button>
         </DialogActions>
       </form>

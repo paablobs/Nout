@@ -87,7 +87,7 @@ const useNotes = () => {
         retainLatestUntilObserved: repos.cloud,
         onError: (error) => {
           console.error("Failed to save note", error);
-          reportError("Could not save the note");
+          reportError("saveNote");
         },
       }),
     [repos, reportError],
@@ -326,7 +326,7 @@ const useNotes = () => {
           if (!session.cancelled) {
             if (!session.migrationErrorReported) {
               session.migrationErrorReported = true;
-              reportError("Could not copy your local notes to the cloud");
+              reportError("copyNotes");
             }
             scheduleMigrationRetry();
             finishLoading();
@@ -416,7 +416,7 @@ const useNotes = () => {
         if (session.cancelled) return;
         console.error("Failed to listen to cloud notes", error);
         setCloudLoading(false);
-        reportError("Lost connection to your cloud notes");
+        reportError("notesConnection");
       },
     );
 
@@ -446,7 +446,7 @@ const useNotes = () => {
         if (session.cancelled) return;
         console.error("Failed to listen to cloud folders", error);
         setCloudLoading(false);
-        reportError("Lost connection to your cloud folders");
+        reportError("foldersConnection");
       },
     );
 
@@ -506,7 +506,7 @@ const useNotes = () => {
       repos.folders.upsert(folder),
     ).catch((error) => {
       console.error("Failed to create folder", error);
-      reportError("Could not create the folder");
+      reportError("createFolder");
     });
   };
 
@@ -518,7 +518,7 @@ const useNotes = () => {
       repos.folders.upsert({ ...folder, name }),
     ).catch((error) => {
       console.error("Failed to rename folder", error);
-      reportError("Could not rename the folder");
+      reportError("renameFolder");
     });
   };
 
@@ -537,7 +537,7 @@ const useNotes = () => {
       },
       (error) => {
         console.error("Failed to delete folder", error);
-        reportError("Could not delete the folder");
+        reportError("deleteFolder");
       },
       {
         rollbackOnFailure:
@@ -592,7 +592,7 @@ const useNotes = () => {
               permanentDeleteIdsRef.current.delete(accountKey);
             }
           }
-          reportError("Could not delete the notes");
+          reportError("deleteNotes");
         },
       );
       return;

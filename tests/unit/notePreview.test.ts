@@ -18,9 +18,9 @@ describe("notePreview", () => {
     );
   });
 
-  it("falls back to New note for empty content", () => {
-    expect(getNotePreview("").title).toBe("New note");
-    expect(getNotePreview("<p></p>").title).toBe("New note");
+  it("has no title for empty content", () => {
+    expect(getNotePreview("").title).toBe("");
+    expect(getNotePreview("<p></p>").title).toBe("");
   });
 });
 

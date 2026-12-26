@@ -6,6 +6,7 @@ import {
   DialogContentText,
   DialogTitle,
 } from "@mui/material";
+import { useTranslation } from "../../../contexts/LanguageContext";
 
 interface SignOutDialogProps {
   isOpen: boolean;
@@ -19,34 +20,35 @@ const SignOutDialog = ({
   fullScreen,
   onConfirm,
   onClose,
-}: SignOutDialogProps) => (
-  <Dialog
-    data-testid="sign-out-dialog"
-    open={isOpen}
-    onClose={onClose}
-    fullScreen={fullScreen}
-  >
-    <DialogTitle>Sign out</DialogTitle>
-    <DialogContent>
-      <DialogContentText>
-        Your notes are safe in your account and will be there when you sign back
-        in. Notes created before signing in stay on this device.
-      </DialogContentText>
-    </DialogContent>
-    <DialogActions>
-      <Button data-testid="sign-out-cancel" onClick={onClose}>
-        Cancel
-      </Button>
-      <Button
-        data-testid="sign-out-confirm"
-        onClick={onConfirm}
-        color="error"
-        variant="contained"
-      >
-        Sign out
-      </Button>
-    </DialogActions>
-  </Dialog>
-);
+}: SignOutDialogProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <Dialog
+      data-testid="sign-out-dialog"
+      open={isOpen}
+      onClose={onClose}
+      fullScreen={fullScreen}
+    >
+      <DialogTitle>{t.common.signOut}</DialogTitle>
+      <DialogContent>
+        <DialogContentText>{t.account.signOutText}</DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button data-testid="sign-out-cancel" onClick={onClose}>
+          {t.common.cancel}
+        </Button>
+        <Button
+          data-testid="sign-out-confirm"
+          onClick={onConfirm}
+          color="error"
+          variant="contained"
+        >
+          {t.common.signOut}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
 
 export default SignOutDialog;

@@ -17,7 +17,7 @@ import {
   StarBorder as StarredIcon,
 } from "@mui/icons-material";
 
-import { DEFAULT_CATEGORY } from "../../utils/constants";
+import { useTranslation } from "../../contexts/LanguageContext";
 import { getNotePreview } from "../../utils/notePreview";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import NoteActionsMenu from "./NoteActionsMenu";
@@ -45,16 +45,18 @@ const CustomCard = ({
   selected,
   compact,
 }: CustomCardProps) => {
+  const { t, language } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const folder = folders.find((item) => item.id === folderId);
   const { title, body } = getNotePreview(text);
   const when = isTrash
-    ? ["Trashed", trashedAt ? formatRelativeTime(trashedAt) : ""]
-    : [folder?.name ?? DEFAULT_CATEGORY, formatRelativeTime(updatedAt)];
+    ? [t.note.trashed, formatRelativeTime(trashedAt ?? 0, language)]
+    : [folder?.name ?? t.views.notes, formatRelativeTime(updatedAt, language)];
   const meta = when.filter(Boolean).join(isTrash ? " " : " · ");
   const buttonSx = compact
     ? { width: 44, height: 44 }
     : { width: 34, height: 34 };
+  const favLabel = isFav ? t.note.removeFavorite : t.note.addFavorite;
   const textInset = compact ? (isTrash ? 6 : 11) : 0;
 
   const card = (
@@ -89,7 +91,7 @@ const CustomCard = ({
             noWrap
             sx={{ fontWeight: 700, lineHeight: 1.5, pr: textInset }}
           >
-            {title}
+            {title || t.common.newNote}
           </Typography>
           <Typography
             variant="body2"
@@ -104,7 +106,7 @@ const CustomCard = ({
               overflowWrap: "anywhere",
             }}
           >
-            {body || "No additional text"}
+            {body || t.note.noText}
           </Typography>
           <Stack
             direction="row"
@@ -151,10 +153,10 @@ const CustomCard = ({
         }
       >
         {isTrash ? (
-          <Tooltip title="Restore">
+          <Tooltip title={t.note.restore}>
             <IconButton
               data-testid={`restore-btn-${id}`}
-              aria-label="Restore note"
+              aria-label={t.note.restoreNote}
               sx={buttonSx}
               onClick={() => onRestore?.(id)}
             >
@@ -163,14 +165,10 @@ const CustomCard = ({
           </Tooltip>
         ) : (
           <>
-            <Tooltip
-              title={isFav ? "Remove from favorites" : "Add to favorites"}
-            >
+            <Tooltip title={favLabel}>
               <IconButton
                 data-testid={`fav-btn-${id}`}
-                aria-label={
-                  isFav ? "Remove from favorites" : "Add to favorites"
-                }
+                aria-label={favLabel}
                 sx={buttonSx}
                 onClick={() => onFav?.(id)}
               >
@@ -181,10 +179,10 @@ const CustomCard = ({
                 )}
               </IconButton>
             </Tooltip>
-            <Tooltip title="More actions">
+            <Tooltip title={t.note.moreActions}>
               <IconButton
                 data-testid={`three-dot-btn-${id}`}
-                aria-label="More actions"
+                aria-label={t.note.moreActions}
                 sx={buttonSx}
                 onClick={(event) =>
                   onOpenActions

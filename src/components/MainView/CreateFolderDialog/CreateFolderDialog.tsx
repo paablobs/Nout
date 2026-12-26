@@ -8,6 +8,7 @@ import {
   Button,
 } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "../../../contexts/LanguageContext";
 
 interface CreateFolderDialogProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const CreateFolderDialog = ({
   onAddFolder,
   onClose,
 }: CreateFolderDialogProps) => {
+  const { t } = useTranslation();
   const [folderName, setFolderName] = useState("");
   const handleClose = () => {
     onClose();
@@ -42,11 +44,9 @@ const CreateFolderDialog = ({
       fullScreen={fullScreen}
     >
       <form onSubmit={handleSubmit}>
-        <DialogTitle>Add Folder</DialogTitle>
+        <DialogTitle>{t.folder.addTitle}</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            Please enter the name for the new folder.
-          </DialogContentText>
+          <DialogContentText>{t.folder.addText}</DialogContentText>
           <TextField
             data-testid="folder-name-input"
             autoFocus
@@ -54,7 +54,7 @@ const CreateFolderDialog = ({
             margin="dense"
             id="folderName"
             name="folderName"
-            label="Folder Name"
+            label={t.folder.name}
             type="text"
             fullWidth
             variant="standard"
@@ -65,7 +65,7 @@ const CreateFolderDialog = ({
         </DialogContent>
         <DialogActions>
           <Button data-testid="create-folder-cancel" onClick={onClose}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             data-testid="create-folder-submit"
@@ -73,7 +73,7 @@ const CreateFolderDialog = ({
             variant="contained"
             color="secondary"
           >
-            Add
+            {t.folder.add}
           </Button>
         </DialogActions>
       </form>

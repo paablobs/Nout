@@ -8,8 +8,10 @@ import {
   Typography,
 } from "@mui/material";
 import { blue } from "@mui/material/colors";
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { ACCENT_PRESETS, DEFAULT_ACCENT } from "../../../utils/accentTheme";
 import AccentSwatches from "./AccentSwatches";
+import LanguagePicker from "./LanguagePicker";
 
 interface SettingsDialogProps {
   isOpen: boolean;
@@ -31,6 +33,7 @@ const SettingsDialog = ({
   onClose,
   onDeleteAccount,
 }: SettingsDialogProps) => {
+  const { t } = useTranslation();
   const isDefault = accent === DEFAULT_ACCENT;
   const isCustom =
     !isDefault && !ACCENT_PRESETS.some((preset) => preset.value === accent);
@@ -45,10 +48,10 @@ const SettingsDialog = ({
       maxWidth="xs"
       aria-labelledby="settings-dialog-title"
     >
-      <DialogTitle id="settings-dialog-title">Settings</DialogTitle>
+      <DialogTitle id="settings-dialog-title">{t.common.settings}</DialogTitle>
       <DialogContent>
         <Typography variant="subtitle2" component="h3" gutterBottom>
-          Accent color
+          {t.common.accentColor}
         </Typography>
         <AccentSwatches
           accent={accent}
@@ -66,7 +69,7 @@ const SettingsDialog = ({
             key={accent}
             id="accent-custom"
             data-testid="accent-custom-input"
-            aria-label="Custom accent color"
+            aria-label={t.settings.customAccentColor}
             defaultValue={isDefault ? blue[200] : accent}
             ref={(el: HTMLInputElement | null) => {
               if (!el) return;
@@ -94,13 +97,22 @@ const SettingsDialog = ({
             variant="body2"
             sx={{ color: isCustom ? "text.primary" : "text.secondary" }}
           >
-            Custom color
+            {t.settings.customColor}
           </Typography>
         </Box>
+        <Typography
+          variant="subtitle2"
+          component="h3"
+          gutterBottom
+          sx={{ mt: 3 }}
+        >
+          {t.settings.language}
+        </Typography>
+        <LanguagePicker />
         {onDeleteAccount && (
           <Box sx={{ mt: 3 }}>
             <Typography variant="subtitle2" component="h3" gutterBottom>
-              Account
+              {t.common.account}
             </Typography>
             <Button
               data-testid="delete-account-open"
@@ -108,7 +120,7 @@ const SettingsDialog = ({
               variant="outlined"
               onClick={onDeleteAccount}
             >
-              Delete account
+              {t.common.deleteAccount}
             </Button>
           </Box>
         )}
@@ -119,10 +131,10 @@ const SettingsDialog = ({
           onClick={() => onAccentChange(DEFAULT_ACCENT)}
           disabled={isDefault}
         >
-          Reset to default
+          {t.settings.resetColor}
         </Button>
         <Button data-testid="settings-close" onClick={onClose}>
-          Close
+          {t.common.close}
         </Button>
       </DialogActions>
     </Dialog>

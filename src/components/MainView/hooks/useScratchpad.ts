@@ -1,16 +1,17 @@
 import { useCloudSync } from "../../../hooks/useCloudSync";
 import { storageKeys } from "../../../utils/storageKeys";
-import { DEFAULT_SCRATCHPAD_CONTENT } from "../../../utils/constants";
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { db } from "../../../config/firebase";
 
 export function useScratchpad() {
+  const { t } = useTranslation();
   const { value, setValue, loading } = useCloudSync<string>({
     storageKey: storageKeys.SCRATCHPAD,
     firestorePath: (userId) => ({
       db: db!,
       docPath: `users/${userId}/meta/scratchpad`,
     }),
-    defaultValue: DEFAULT_SCRATCHPAD_CONTENT,
+    defaultValue: t.scratchpadWelcome,
   });
 
   return { value, setValue, loading };

@@ -1,6 +1,7 @@
 import { Box, Button, ListItem, Skeleton, Typography } from "@mui/material";
 import { Delete as DeleteIcon } from "@mui/icons-material";
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "../../../contexts/LanguageContext";
 import { selectedView, type SelectedView } from "../../../utils/selectedView";
 import type { Note } from "../../../repositories/types";
 import CustomCard from "../../Card/Card";
@@ -77,6 +78,7 @@ const FolderView = ({
   onHideNote,
   onNewNote,
 }: MiddlePanelProps) => {
+  const { t } = useTranslation();
   // The note is kept while the sheet slides out, even if it left the list.
   const [sheetNote, setSheetNote] = useState<Note | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -100,35 +102,31 @@ const FolderView = ({
 
   if (notes.length === 0) {
     if (searchQuery.trim()) {
-      return <EmptyState text="No notes match your search." />;
+      return <EmptyState text={t.list.noMatches} />;
     }
     switch (currentView) {
       case selectedView.NOTES:
         return (
           <EmptyState
-            text={
-              signedOut
-                ? "No notes on this device. Sign in to see your cloud notes."
-                : "No notes yet."
-            }
+            text={signedOut ? t.list.noNotesSignedOut : t.list.noNotes}
             action={
               <Button data-testid="empty-state-new-note" onClick={onNewNote}>
-                New note
+                {t.common.newNote}
               </Button>
             }
           />
         );
       case selectedView.FAVORITES:
-        return <EmptyState text="Star a note to see it here." />;
+        return <EmptyState text={t.list.noFavorites} />;
       case selectedView.TRASH:
-        return <EmptyState text="Trash is empty." />;
+        return <EmptyState text={t.list.trashEmpty} />;
       case selectedView.FOLDERS:
         return (
           <EmptyState
-            text="This folder is empty."
+            text={t.list.folderEmpty}
             action={
               <Button data-testid="empty-state-new-note" onClick={onNewNote}>
-                New note
+                {t.common.newNote}
               </Button>
             }
           />
@@ -155,7 +153,7 @@ const FolderView = ({
             startIcon={<DeleteIcon />}
             size="large"
           >
-            Empty Trash
+            {t.common.emptyTrash}
           </Button>
         </ListItem>
       )}

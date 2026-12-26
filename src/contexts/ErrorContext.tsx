@@ -7,8 +7,16 @@ import {
 } from "react";
 import { Alert, Snackbar } from "@mui/material";
 
+import type { Translations } from "../i18n/en";
+import { useTranslation } from "./LanguageContext";
+
+type ErrorKey = keyof Translations["errors"];
+
+// The cause is shown after the message, for errors that need the detail.
+type ReportError = (key: ErrorKey, cause?: unknown) => void;
+
 interface ErrorContextValue {
-  reportError: (message: string) => void;
+  reportError: ReportError;
 }
 
 const ErrorContext = createContext<ErrorContextValue | null>(null);
@@ -16,10 +24,25 @@ const ErrorContext = createContext<ErrorContextValue | null>(null);
 const ERROR_DISPLAY_MS = 6000;
 
 export const ErrorProvider = ({ children }: PropsWithChildren) => {
-  const [message, setMessage] = useState<string | null>(null);
+  const [reported, setReported] = useState<{
+    key: ErrorKey;
+    cause?: unknown;
+  } | null>(null);
+
+  const { t } = useTranslation();
+
+  const detail =
+    reported?.cause instanceof Error
+      ? reported.cause.message
+      : t.errors.unknown;
+  const message =
+    reported &&
+    (reported.cause === undefined
+      ? t.errors[reported.key]
+      : `${t.errors[reported.key]}: ${detail}`);
 
   const value = useMemo<ErrorContextValue>(
-    () => ({ reportError: setMessage }),
+    () => ({ reportError: (key, cause) => setReported({ key, cause }) }),
     [],
   );
 
@@ -27,15 +50,16 @@ export const ErrorProvider = ({ children }: PropsWithChildren) => {
     <ErrorContext value={value}>
       {children}
       <Snackbar
-        open={message !== null}
+        open={reported !== null}
         autoHideDuration={ERROR_DISPLAY_MS}
-        onClose={() => setMessage(null)}
+        onClose={() => setReported(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
         <Alert
           severity="error"
+          closeText={t.common.close}
           variant="filled"
-          onClose={() => setMessage(null)}
+          onClose={() => setReported(null)}
         >
           {message}
         </Alert>

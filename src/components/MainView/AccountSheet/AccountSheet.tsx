@@ -18,6 +18,8 @@ import {
   SettingsOutlined as SettingsIcon,
 } from "@mui/icons-material";
 
+import { useTranslation } from "../../../contexts/LanguageContext";
+import { TRASH_RETENTION_DAYS } from "../../../utils/noteLifecycle";
 import PhoneSheet from "../../PhoneSheet/PhoneSheet";
 import AccentSwatches from "../SettingsDialog/AccentSwatches";
 
@@ -52,21 +54,22 @@ const AccountSheet = ({
   onOpenTrash,
   onOpenSettings,
 }: AccountSheetProps) => {
+  const { t } = useTranslation();
   const closeAnd = (action: () => void) => () => {
     onClose();
     action();
   };
   const status = !signedIn
-    ? "Notes stay in this browser"
+    ? t.account.notesInBrowser
     : offline
-      ? "Offline. Changes sync later"
-      : "Notes sync to your account";
+      ? t.account.offline
+      : t.account.notesSync;
 
   return (
     <PhoneSheet
       open={open}
       onClose={onClose}
-      label="Account"
+      label={t.common.account}
       testId="account-sheet"
     >
       <Stack
@@ -77,7 +80,7 @@ const AccountSheet = ({
         <Avatar>{signedIn ? <PersonIcon /> : <LocalIcon />}</Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography noWrap sx={{ fontWeight: 700 }}>
-            {signedIn ? (email ?? "Signed in") : "Local only"}
+            {signedIn ? (email ?? t.common.signedIn) : t.common.localOnly}
           </Typography>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {status}
@@ -94,13 +97,13 @@ const AccountSheet = ({
             onClick={closeAnd(onSignIn)}
             sx={{ textTransform: "none", fontWeight: 700 }}
           >
-            Sign in with Google to sync
+            {t.account.signIn}
           </Button>
         </Box>
       )}
       <Box sx={{ px: 2.5, pb: 1.5 }}>
         <Typography variant="overline" sx={{ color: "text.secondary" }}>
-          Accent color
+          {t.common.accentColor}
         </Typography>
         <AccentSwatches
           accent={accent}
@@ -118,8 +121,8 @@ const AccountSheet = ({
             <TrashIcon />
           </ListItemIcon>
           <ListItemText
-            primary="Trash"
-            secondary="Notes are kept for 30 days"
+            primary={t.views.trash}
+            secondary={t.trash.kept(TRASH_RETENTION_DAYS)}
           />
           <Typography variant="body2" sx={{ color: "text.secondary", mr: 0.5 }}>
             {trashCount || ""}
@@ -134,7 +137,7 @@ const AccountSheet = ({
           <ListItemIcon>
             <SettingsIcon />
           </ListItemIcon>
-          <ListItemText primary="All settings" />
+          <ListItemText primary={t.account.allSettings} />
           <ChevronIcon color="action" />
         </ListItemButton>
         {signedIn && (
@@ -146,7 +149,7 @@ const AccountSheet = ({
             <ListItemIcon>
               <SignOutIcon />
             </ListItemIcon>
-            <ListItemText primary="Sign out" />
+            <ListItemText primary={t.common.signOut} />
           </ListItemButton>
         )}
       </List>
