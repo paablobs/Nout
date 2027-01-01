@@ -716,6 +716,8 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
                     />
                   )}
                   <FolderView
+                    // A new list per view, so only changes inside one animate.
+                    key={`${currentView}:${validSelectedFolderId}`}
                     loading={loading}
                     currentView={currentView}
                     notes={listedNotes}

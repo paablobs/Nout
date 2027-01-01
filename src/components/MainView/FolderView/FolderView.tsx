@@ -7,6 +7,7 @@ import type { Note } from "../../../repositories/types";
 import CustomCard from "../../Card/Card";
 import NoteActionsSheet from "../../Card/NoteActionsSheet";
 import DraggableNote from "../../NoteDrag/DraggableNote";
+import NoteList from "../../NoteList/NoteList";
 
 interface Folder {
   id: string;
@@ -161,47 +162,50 @@ const FolderView = ({
           </Button>
         </ListItem>
       )}
-      {notes.map((card) => (
-        <DraggableNote
-          key={card.id}
-          noteId={card.id}
-          text={card.text}
-          folderId={card.folderId ?? null}
-          disabled={!canDrag || card.isTrash}
-        >
-          <CustomCard
-            id={card.id}
+      <NoteList
+        notes={notes}
+        animated={!searchQuery.trim()}
+        renderNote={(card) => (
+          <DraggableNote
+            noteId={card.id}
             text={card.text}
-            isFav={card.isFav}
-            isTrash={card.isTrash}
-            isHidden={card.isHidden}
-            updatedAt={card.updatedAt}
-            trashedAt={card.trashedAt}
-            onFav={() => onFavNote(card.id)}
-            onTrash={() => onTrashNote(card.id)}
-            onHide={() => onHideNote(card.id)}
-            onMoveToFolder={onMoveNoteToFolder}
-            onRestore={
-              currentView === selectedView.TRASH
-                ? () => onRestoreNote(card.id)
-                : undefined
-            }
-            folders={folders}
-            folderId={card.folderId}
-            onSelect={onCardSelect ? () => onCardSelect(card.id) : undefined}
-            selected={selectedNoteId === card.id}
-            compact={compact}
-            onOpenActions={
-              compact
-                ? () => {
-                    setSheetNote(card);
-                    setSheetOpen(true);
-                  }
-                : undefined
-            }
-          />
-        </DraggableNote>
-      ))}
+            folderId={card.folderId ?? null}
+            disabled={!canDrag || card.isTrash}
+          >
+            <CustomCard
+              id={card.id}
+              text={card.text}
+              isFav={card.isFav}
+              isTrash={card.isTrash}
+              isHidden={card.isHidden}
+              updatedAt={card.updatedAt}
+              trashedAt={card.trashedAt}
+              onFav={() => onFavNote(card.id)}
+              onTrash={() => onTrashNote(card.id)}
+              onHide={() => onHideNote(card.id)}
+              onMoveToFolder={onMoveNoteToFolder}
+              onRestore={
+                currentView === selectedView.TRASH
+                  ? () => onRestoreNote(card.id)
+                  : undefined
+              }
+              folders={folders}
+              folderId={card.folderId}
+              onSelect={onCardSelect ? () => onCardSelect(card.id) : undefined}
+              selected={selectedNoteId === card.id}
+              compact={compact}
+              onOpenActions={
+                compact
+                  ? () => {
+                      setSheetNote(card);
+                      setSheetOpen(true);
+                    }
+                  : undefined
+              }
+            />
+          </DraggableNote>
+        )}
+      />
       {compact && sheetNote && (
         <NoteActionsSheet
           open={sheetOpen}

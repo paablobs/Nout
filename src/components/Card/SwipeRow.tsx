@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Box, Stack, Typography } from "@mui/material";
+import { useIsPresent } from "motion/react";
 import { yellow } from "@mui/material/colors";
 import {
   DeleteOutlineOutlined as DeleteIcon,
@@ -29,6 +30,8 @@ const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
+  const isPresent = useIsPresent();
+  const [swipedAway, setSwipedAway] = useState(false);
 
   const handleDown = (event: PointerEvent) => {
     swiped.current = false;
@@ -66,11 +69,15 @@ const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
         ? swipeAction(event.clientX - start.current.x)
         : null;
     reset();
+    setSwipedAway(action === "left");
     if (action === "right") onFav();
     if (action === "left") onTrash();
   };
 
-  const armed = swipeAction(dx) !== null;
+  // Once trashed, the card carries on in the direction it was pushed. Undo
+  // brings the note back, so this only holds while it is leaving.
+  const leaving = swipedAway && !isPresent;
+  const armed = leaving || swipeAction(dx) !== null;
   const toFav = dx > 0;
 
   return (
@@ -90,7 +97,7 @@ const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
         swiped.current = false;
       }}
     >
-      {dx !== 0 && (
+      {(dx !== 0 || leaving) && (
         <Stack
           direction="row"
           spacing={1}
@@ -129,7 +136,13 @@ const SwipeRow = ({ isFav, onFav, onTrash, children }: SwipeRowProps) => {
           transition: dragging ? "none" : "transform 160ms ease-out",
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         }}
-        style={{ transform: dx ? `translateX(${dx}px)` : undefined }}
+        style={{
+          transform: leaving
+            ? "translateX(-100%)"
+            : dx
+              ? `translateX(${dx}px)`
+              : undefined,
+        }}
       >
         {children}
       </Box>
