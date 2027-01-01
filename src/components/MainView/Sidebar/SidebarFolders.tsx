@@ -23,6 +23,7 @@ import { yellow } from "@mui/material/colors";
 
 import { useTranslation } from "../../../contexts/LanguageContext";
 import type { Folder } from "../../../repositories/types";
+import FolderDropTarget from "../../NoteDrag/FolderDropTarget";
 import { selectedView } from "../../../utils/selectedView";
 import type { SidebarProps } from "./Sidebar.types";
 
@@ -83,74 +84,75 @@ const SidebarFolders = ({
           </ListItem>
         ) : (
           folders.map((folder) => (
-            <ListItem
-              key={folder.id}
-              data-testid={`folder-item-${folder.name}`}
-              disablePadding
-              sx={{
-                "& .folder-more": { opacity: 0 },
-                "&:hover .folder-more, &:focus-within .folder-more": {
-                  opacity: 1,
-                },
-                "&:hover .folder-count, &:focus-within .folder-count": {
-                  opacity: 0,
-                },
-                "@media (hover: none)": {
-                  "& .folder-more": { opacity: 1 },
-                  "& .folder-count": { display: "none" },
-                },
-              }}
-              secondaryAction={
-                <Box
-                  sx={{
-                    display: "grid",
-                    placeItems: "center",
-                    "& > *": { gridArea: "1 / 1" },
-                  }}
-                >
-                  <Typography
-                    className="folder-count"
-                    variant="caption"
-                    sx={{ color: "text.secondary", pointerEvents: "none" }}
-                  >
-                    {counts.folders[folder.id] ?? 0}
-                  </Typography>
-                  <IconButton
-                    className="folder-more"
-                    data-testid={`folder-menu-${folder.name}`}
-                    edge="end"
-                    size="small"
-                    aria-label={t.folder.optionsFor(folder.name)}
-                    onClick={(event) =>
-                      setMenu({ anchor: event.currentTarget, folder })
-                    }
-                  >
-                    <MoreIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              }
-            >
-              <ListItemButton
-                data-testid={`folder-btn-${folder.name}`}
-                selected={
-                  currentView === selectedView.FOLDERS &&
-                  selectedFolderId === folder.id
-                }
-                onClick={() => {
-                  onViewChange(selectedView.FOLDERS);
-                  onFolderSelect(folder.id);
+            <FolderDropTarget key={folder.id} folderId={folder.id}>
+              <ListItem
+                data-testid={`folder-item-${folder.name}`}
+                disablePadding
+                sx={{
+                  "& .folder-more": { opacity: 0 },
+                  "&:hover .folder-more, &:focus-within .folder-more": {
+                    opacity: 1,
+                  },
+                  "&:hover .folder-count, &:focus-within .folder-count": {
+                    opacity: 0,
+                  },
+                  "@media (hover: none)": {
+                    "& .folder-more": { opacity: 1 },
+                    "& .folder-count": { display: "none" },
+                  },
                 }}
-                sx={{ borderRadius: 2, mx: 1, minWidth: 0 }}
+                secondaryAction={
+                  <Box
+                    sx={{
+                      display: "grid",
+                      placeItems: "center",
+                      "& > *": { gridArea: "1 / 1" },
+                    }}
+                  >
+                    <Typography
+                      className="folder-count"
+                      variant="caption"
+                      sx={{ color: "text.secondary", pointerEvents: "none" }}
+                    >
+                      {counts.folders[folder.id] ?? 0}
+                    </Typography>
+                    <IconButton
+                      className="folder-more"
+                      data-testid={`folder-menu-${folder.name}`}
+                      edge="end"
+                      size="small"
+                      aria-label={t.folder.optionsFor(folder.name)}
+                      onClick={(event) =>
+                        setMenu({ anchor: event.currentTarget, folder })
+                      }
+                    >
+                      <MoreIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                }
               >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <FolderIcon sx={{ color: folder.color ?? yellow[500] }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary={folder.name}
-                  slotProps={{ primary: { noWrap: true } }}
-                />
-              </ListItemButton>
-            </ListItem>
+                <ListItemButton
+                  data-testid={`folder-btn-${folder.name}`}
+                  selected={
+                    currentView === selectedView.FOLDERS &&
+                    selectedFolderId === folder.id
+                  }
+                  onClick={() => {
+                    onViewChange(selectedView.FOLDERS);
+                    onFolderSelect(folder.id);
+                  }}
+                  sx={{ borderRadius: 2, mx: 1, minWidth: 0 }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36 }}>
+                    <FolderIcon sx={{ color: folder.color ?? yellow[500] }} />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={folder.name}
+                    slotProps={{ primary: { noWrap: true } }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            </FolderDropTarget>
           ))
         )}
       </List>

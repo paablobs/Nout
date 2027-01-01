@@ -47,6 +47,7 @@ export const es: Translations = {
     hideFromNotes: "Ocultar de Notas",
     moveToTrash: "Mover a la papelera",
     movedToTrash: "Nota movida a la papelera",
+    movedTo: (folder: string) => `Nota movida a ${folder}`,
     trashed: "Eliminada",
     noText: "Sin más texto",
     swipeFavorite: "Favorita",

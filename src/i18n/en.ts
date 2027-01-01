@@ -48,6 +48,7 @@ export const en = {
     hideFromNotes: "Hide from Notes",
     moveToTrash: "Move to trash",
     movedToTrash: "Note moved to trash",
+    movedTo: (folder: string) => `Note moved to ${folder}`,
     trashed: "Trashed",
     noText: "No additional text",
     swipeFavorite: "Favorite",

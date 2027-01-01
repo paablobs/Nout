@@ -24,6 +24,8 @@
 }
 
 .mainView__middlePanel {
+  /* Notes that are leaving the list are positioned against it. */
+  position: relative;
   height: 100%;
   flex: 1 1 auto;
   min-width: 0;

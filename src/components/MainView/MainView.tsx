@@ -37,6 +37,7 @@ import SearchNotesField from "./SearchNotesField/SearchNotesField";
 import Sidebar from "./Sidebar/Sidebar";
 import SidebarRail from "./Sidebar/SidebarRail";
 import type { SidebarProps } from "./Sidebar/Sidebar.types";
+import NoteDragContext from "../NoteDrag/NoteDragContext";
 import FolderView from "./FolderView/FolderView";
 import FolderList from "./FolderList/FolderList";
 import { NoteEditorPanel } from "./NoteEditorPanel/NoteEditorPanel";
@@ -641,139 +642,146 @@ const MainView = ({ accent, onAccentChange }: MainViewProps) => {
           </IconButton>
         </div>
       )}
-      <Grid
-        container
-        spacing={0}
-        sx={{ gap: isPhone ? 0 : 1.5, flexWrap: "nowrap" }}
-        className="mainView__gridContainer"
-      >
-        {!isPhone && (
-          <Grid sx={{ width: isTablet ? 72 : 264, height: "100%" }}>
-            {isTablet ? (
-              <SidebarRail
-                {...sidebarProps}
-                onExpand={() => setDrawerOpen(true)}
-              />
-            ) : (
-              <Sidebar {...sidebarProps} />
-            )}
-          </Grid>
-        )}
-        {isTablet && (
-          <Drawer
-            open={drawerOpen}
-            onClose={() => setDrawerOpen(false)}
-            slotProps={{
-              paper: {
-                "data-testid": "sidebar-drawer",
-                sx: { width: 280 },
-              } as object,
-            }}
-          >
-            {/* Any pick closes the drawer before acting. */}
-            <Sidebar {...closingDrawer(sidebarProps)} />
-          </Drawer>
-        )}
-        {showList && (
-          <Grid
-            className="mainView__middlePanel"
-            sx={{
-              gap: 1,
-              padding: 1,
-              paddingX: isPhone ? 1 : 0,
-              // Room to scroll the last card clear of the new note button.
-              paddingBottom: isPhone ? "88px" : 1,
-              width: isPhone ? undefined : listWidth,
-              maxWidth: isPhone ? "100%" : listWidth,
-              minWidth: 0,
-              flex: isPhone ? "1 1 100%" : "0 0 auto",
-            }}
-          >
-            {showFolderList ? (
-              <FolderList
-                folders={folders}
-                summaries={summarizeFolders(notes, folders)}
-                onFolderSelect={handleFolderSelect}
-                onAddFolder={() => dialogDispatch({ type: "openCreateFolder" })}
-                onRenameFolder={(folder) =>
-                  dialogDispatch({ type: "openRenameFolder", folder })
-                }
-                onDeleteFolder={(folder) =>
-                  dialogDispatch({ type: "openDeleteFolder", folder })
-                }
-              />
-            ) : (
-              <>
-                {isSearchable && (
-                  <SearchNotesField
-                    value={searchQuery}
-                    onChange={setSearchQuery}
-                    sticky={isPhone}
-                  />
-                )}
-                <FolderView
-                  loading={loading}
-                  currentView={currentView}
-                  notes={listedNotes}
-                  folders={folders}
-                  selectedNoteId={
-                    isPhone ? selectedNoteId : effectiveSelectedNoteId
-                  }
-                  searchQuery={searchQuery}
-                  signedOut={!user}
-                  compact={isPhone}
-                  onFavNote={addFavorite}
-                  onTrashNote={handleTrashNote}
-                  onMoveNoteToFolder={moveNoteToFolder}
-                  onRestoreNote={restoreNote}
-                  onCardSelect={handleNoteSelect}
-                  onEmptyTrash={() =>
-                    dialogDispatch({ type: "openEmptyTrash" })
-                  }
-                  onHideNote={hideNote}
-                  onNewNote={handleNewNote}
+      <NoteDragContext folders={folders} onMove={moveNoteToFolder}>
+        <Grid
+          container
+          spacing={0}
+          sx={{ gap: isPhone ? 0 : 1.5, flexWrap: "nowrap" }}
+          className="mainView__gridContainer"
+        >
+          {!isPhone && (
+            <Grid sx={{ width: isTablet ? 72 : 264, height: "100%" }}>
+              {isTablet ? (
+                <SidebarRail
+                  {...sidebarProps}
+                  onExpand={() => setDrawerOpen(true)}
                 />
-              </>
-            )}
-          </Grid>
-        )}
-        {showEditor && (
-          <NoteEditorPanel
-            loading={loading}
-            currentView={currentView}
-            scratchpadValue={scratchpad.value}
-            selectedNote={selectedNote}
-            effectiveSelectedNoteId={effectiveSelectedNoteId}
-            onChange={handleEditorChange}
-            isPhone={isPhone}
-            onBack={handleEditorBack}
-            editorTitle={editorTitle}
-            saveStatus={
-              currentView !== selectedView.SCRATCHPAD
-                ? saveStatus
-                : user
-                  ? undefined
-                  : "saved"
-            }
-            offline={Boolean(user) && offline}
-            onFav={
-              effectiveSelectedNoteId
-                ? () => addFavorite(effectiveSelectedNoteId)
-                : undefined
-            }
-            onRestore={
-              effectiveSelectedNoteId
-                ? () => restoreNote(effectiveSelectedNoteId)
-                : undefined
-            }
-            onTrash={
-              currentView !== selectedView.TRASH && effectiveSelectedNoteId
-                ? handleEditorTrash
-                : undefined
-            }
-          />
-        )}
-      </Grid>
+              ) : (
+                <Sidebar {...sidebarProps} />
+              )}
+            </Grid>
+          )}
+          {isTablet && (
+            <Drawer
+              open={drawerOpen}
+              onClose={() => setDrawerOpen(false)}
+              slotProps={{
+                paper: {
+                  "data-testid": "sidebar-drawer",
+                  sx: { width: 280 },
+                } as object,
+              }}
+            >
+              {/* Any pick closes the drawer before acting. */}
+              <Sidebar {...closingDrawer(sidebarProps)} />
+            </Drawer>
+          )}
+          {showList && (
+            <Grid
+              className="mainView__middlePanel"
+              sx={{
+                gap: 1,
+                padding: 1,
+                paddingX: isPhone ? 1 : 0,
+                // Room to scroll the last card clear of the new note button.
+                paddingBottom: isPhone ? "88px" : 1,
+                width: isPhone ? undefined : listWidth,
+                maxWidth: isPhone ? "100%" : listWidth,
+                minWidth: 0,
+                flex: isPhone ? "1 1 100%" : "0 0 auto",
+              }}
+            >
+              {showFolderList ? (
+                <FolderList
+                  folders={folders}
+                  summaries={summarizeFolders(notes, folders)}
+                  onFolderSelect={handleFolderSelect}
+                  onAddFolder={() =>
+                    dialogDispatch({ type: "openCreateFolder" })
+                  }
+                  onRenameFolder={(folder) =>
+                    dialogDispatch({ type: "openRenameFolder", folder })
+                  }
+                  onDeleteFolder={(folder) =>
+                    dialogDispatch({ type: "openDeleteFolder", folder })
+                  }
+                />
+              ) : (
+                <>
+                  {isSearchable && (
+                    <SearchNotesField
+                      value={searchQuery}
+                      onChange={setSearchQuery}
+                      sticky={isPhone}
+                    />
+                  )}
+                  <FolderView
+                    // A new list per view, so only changes inside one animate.
+                    key={`${currentView}:${validSelectedFolderId}`}
+                    loading={loading}
+                    currentView={currentView}
+                    notes={listedNotes}
+                    folders={folders}
+                    selectedNoteId={
+                      isPhone ? selectedNoteId : effectiveSelectedNoteId
+                    }
+                    searchQuery={searchQuery}
+                    signedOut={!user}
+                    compact={isPhone}
+                    canDrag={!isPhone && !isTablet}
+                    onFavNote={addFavorite}
+                    onTrashNote={handleTrashNote}
+                    onMoveNoteToFolder={moveNoteToFolder}
+                    onRestoreNote={restoreNote}
+                    onCardSelect={handleNoteSelect}
+                    onEmptyTrash={() =>
+                      dialogDispatch({ type: "openEmptyTrash" })
+                    }
+                    onHideNote={hideNote}
+                    onNewNote={handleNewNote}
+                  />
+                </>
+              )}
+            </Grid>
+          )}
+          {showEditor && (
+            <NoteEditorPanel
+              loading={loading}
+              currentView={currentView}
+              scratchpadValue={scratchpad.value}
+              selectedNote={selectedNote}
+              effectiveSelectedNoteId={effectiveSelectedNoteId}
+              onChange={handleEditorChange}
+              isPhone={isPhone}
+              onBack={handleEditorBack}
+              editorTitle={editorTitle}
+              saveStatus={
+                currentView !== selectedView.SCRATCHPAD
+                  ? saveStatus
+                  : user
+                    ? undefined
+                    : "saved"
+              }
+              offline={Boolean(user) && offline}
+              onFav={
+                effectiveSelectedNoteId
+                  ? () => addFavorite(effectiveSelectedNoteId)
+                  : undefined
+              }
+              onRestore={
+                effectiveSelectedNoteId
+                  ? () => restoreNote(effectiveSelectedNoteId)
+                  : undefined
+              }
+              onTrash={
+                currentView !== selectedView.TRASH && effectiveSelectedNoteId
+                  ? handleEditorTrash
+                  : undefined
+              }
+            />
+          )}
+        </Grid>
+      </NoteDragContext>
       {isPhone && !showEditorOnPhone && !showTrashBack && (
         <BottomNav currentView={currentView} onViewChange={handleViewChange} />
       )}
